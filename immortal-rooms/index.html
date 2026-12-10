@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Immortal Rooms / Sacred Rooms · Beispiele ortsimmersiver Audioerfahrungen · FREI 27</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/oswald@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/oswald@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/playfair-display@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/playfair-display@5/400-italic.css">
+<style>
+:root{--bg:#0b0b0d;--panel:#16161a;--gold:#c9a45c;--text:#ece8df;--grey:#9a968d;--line:#2a2a30}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Playfair Display",Georgia,serif;font-size:18px;line-height:1.6}
+a{color:var(--gold)}
+.wrap{max-width:980px;margin:0 auto;padding:0 24px}
+header{padding:28px 0;border-bottom:1px solid var(--line)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.brand{font-family:Oswald,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);text-decoration:none;font-weight:600}
+.back{font-family:Oswald,Arial,sans-serif;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--grey);text-decoration:none}
+.hero{padding:72px 0 40px}
+.kicker{font-family:Oswald,Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-size:14px}
+h1{font-family:Oswald,Arial,sans-serif;font-weight:600;font-size:clamp(36px,6vw,64px);line-height:1.05;margin:14px 0 8px;letter-spacing:.01em}
+.sub{font-style:italic;color:var(--grey);font-size:22px;margin:0 0 32px}
+.intro p{max-width:720px}
+nav.toc{display:flex;flex-wrap:wrap;gap:10px;margin:36px 0 0}
+nav.toc a{font-family:Oswald,Arial,sans-serif;font-size:14px;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;border:1px solid var(--line);padding:8px 14px;border-radius:2px}
+section{padding:56px 0;border-top:1px solid var(--line)}
+h2{font-family:Oswald,Arial,sans-serif;font-weight:600;font-size:30px;letter-spacing:.04em;text-transform:uppercase;margin:0 0 6px}
+.lead{color:var(--grey);font-style:italic;margin:0 0 30px;max-width:720px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:28px}
+.card h3{font-family:Oswald,Arial,sans-serif;font-weight:400;font-size:20px;margin:14px 0 2px;letter-spacing:.02em}
+.card .meta{font-family:Oswald,Arial,sans-serif;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.card p{font-size:16px;color:#cfcac0;margin:8px 0 0}
+.card .alt{font-size:14px;margin-top:8px}
+.feature{grid-column:1/-1}
+.feature .player{aspect-ratio:16/9}
+.feature h3{font-size:28px}
+.player{position:relative;width:100%;aspect-ratio:16/9;background:#1d1d22 center/cover no-repeat;border:1px solid var(--line);cursor:pointer;overflow:hidden}
+.player.audio{aspect-ratio:auto;height:152px}
+.player::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.55))}
+.player .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:68px;height:68px;border-radius:50%;background:rgba(11,11,13,.75);border:2px solid var(--gold);z-index:1}
+.player .play::before{content:"";position:absolute;left:27px;top:21px;border-left:20px solid var(--gold);border-top:13px solid transparent;border-bottom:13px solid transparent}
+.player .label{position:absolute;left:12px;bottom:10px;z-index:1;font-family:Oswald,Arial,sans-serif;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--text)}
+.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.todo{border:1px dashed #5a5340;padding:22px;color:#b8ab88;font-size:15px}
+.todo b{font-family:Oswald,Arial,sans-serif;font-weight:400;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);display:block;margin-bottom:4px}
+footer{border-top:1px solid var(--line);padding:48px 0 64px;color:var(--grey);font-size:15px}
+.funding{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-bottom:22px}
+.funding .bak{font-family:Oswald,Arial,sans-serif;letter-spacing:.06em;color:var(--text);font-size:16px}
+.logo-slot{border:1px dashed #5a5340;color:#8f8467;font-size:12px;padding:10px 14px;font-family:Oswald,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.note{font-size:13px;color:#6f6b63;margin-top:18px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="/">FREI 27</a>
+    <a class="back" href="/">Zurück zu FREI 27</a>
+  </div>
+</header>
+
+<main class="wrap">
+
+<div class="hero">
+  <div class="kicker">Langzeitprojekt · Maison du Futur</div>
+  <h1>Immortal Rooms / Sacred Rooms</h1>
+  <p class="sub">Beispiele ortsimmersiver Audioerfahrungen</p>
+  <div class="intro">
+    <p>Seit 2023 entsteht bei Maison du Futur ein offenes Audioarchiv: Gespräche, Lesungen, Musik und Erinnerungen, aufgenommen dort, wo sie hingehören. Auf dem Friedhof, auf dem See, auf dem Rhein, in Maloja, an Orten der Erinnerung. Wer an diesen Orten steht und zuhört, erlebt, wie ein Ort sich mit Stimmen auflädt. Im Zentrum stehen Themen des Übergangs: Sterben, Trauer, Erinnerung, und was davon bleibt.</p>
+    <p>Die Beiträge auf dieser Seite sind Beispiele aus dem Langzeitprojekt «Immortal Rooms / Sacred Rooms». Sie zeigen, wie aus einzelnen Anlässen nach und nach eine Audiolandkarte wird.</p>
+    <p>Diese Landkarte soll künftig mit einer eigenen Anwendung gebündelt und über GPS an den Orten selbst hörbar werden. Ein wichtiger Partner ist bisher Songmapp. Für die nächste Stufe braucht es eine eigene Anwendung, die zusichert, dass persönliche Aufnahmen und Daten geschützt bleiben und nicht auf Plattformen ausserhalb der Schweiz und Europas landen. Dazu laufen Gespräche mit dem Team des Schweizer Sprachmodells Apertus und Anträge bei mehreren Stiftungen.</p>
+  </div>
+  <nav class="toc">
+    <a href="#zweifel">Nachtmeerfahrt</a>
+    <a href="#maloja">Maloja</a>
+    <a href="#kilchberg">Kilchberg und Zürichsee</a>
+    <a href="#rhein">Rhein</a>
+    <a href="#denkmal">Denkmäler</a>
+  </nav>
+</div>
+
+<section id="zweifel">
+  <div class="grid">
+    <div class="card feature">
+      <div class="meta">Zürichsee · 24. August 2025</div>
+      <div class="player" data-yt="9tf7AM8BHzg"><span class="play"></span><span class="label">Video</span></div>
+      <h3>Nachtmeerfahrt mit Stefan Zweifel</h3>
+      <p>Eine Fahrt über den Zürichsee mit Stefan Zweifel zu C. G. Jung: Psychoanalyse, die Nachtmeerfahrt der Seele und Jungs Antisemitismus.</p>
+    </div>
+  </div>
+</section>
+
+<section id="maloja">
+  <h2>Maloja</h2>
+  <p class="lead">Oktober 2023. Der erste Prototyp: Menschen aus Maloja erinnern sich, Autor:innen schreiben dazu, der Ort lädt sich mit Stimmen auf.</p>
+  <div class="grid">
+    <div class="card feature">
+      <div class="meta">Maloja · Oktober 2023</div>
+      <div class="player" data-yt="-FLipgpdoww"><span class="play"></span><span class="label">Video · 2 Std. 16 Min.</span></div>
+      <h3>Immortal Rooms: Maloja Walk</h3>
+      <p>Ein Spaziergang in und über Maloja, gemacht, um ihn zu gehen. Für Menschen, die schlecht zu Fuss sind, gibt es dieses Video als Ersatz.</p>
+    </div>
+    <div class="card">
+      <div class="meta">Maloja · 2023</div>
+      <div class="player" data-yt="0oTXHdDf5AE"><span class="play"></span><span class="label">Video</span></div>
+      <h3>Walk mit Nell Zink</h3>
+    </div>
+    <div class="card">
+      <div class="meta">Maloja · 2023</div>
+      <div class="player" data-yt="UbI9OyxF4eE"><span class="play"></span><span class="label">Video</span></div>
+      <h3>Der Spaziergang, mit Michail Schischkin</h3>
+    </div>
+    <div class="card">
+      <div class="meta">Julierpass · Graubünden</div>
+      <div class="player" data-yt="WnT-AlxAmR4"><span class="play"></span><span class="label">Video</span></div>
+      <h3>Julierpass, mit Julian M. Grünthal</h3>
+    </div>
+  </div>
+</section>
+
+<section id="kilchberg">
+  <h2>Kilchberg und Zürichsee</h2>
+  <p class="lead">2024 und 2025. Lesungen, Gespräche und Installationen auf dem Friedhof, im Garten und auf dem Schiff.</p>
+  <div class="grid">
+    <div class="card">
+      <div class="meta">Kilchberg · Juni 2025 · Klang- und Lichtinstallation</div>
+      <div class="player audio" data-sp="0jhZLkYFz3cBrrvZ3ahKZE"><span class="play"></span><span class="label">Spotify</span></div>
+      <h3>Das Labor des Doktor Faustus</h3>
+      <p>Mit einem Text von Mithu Sanyal, gestaltet von Yannik Böhmer und Julia Morf, Musik von Charles Matthew Rouse.</p>
+    </div>
+    <div class="card">
+      <div class="meta">Zürichsee · 2025</div>
+      <div class="player" data-yt="fdHJOnJZjZU"><span class="play"></span><span class="label">Video</span></div>
+      <h3>Nachtmeerfahrt mit Mithu Sanyal</h3>
+    </div>
+    <div class="card">
+      <div class="meta">Küsnacht–Kilchberg · 11. Oktober 2025</div>
+      <div class="player" data-yt="iNWQwmfqFeg"><span class="play"></span><span class="label">Video</span></div>
+      <h3>«Über See»: Gedichte von C. F. Meyer</h3>
+      <p>Überfahrt von Küsnacht nach Kilchberg zum 200. Geburtstag von Conrad Ferdinand Meyer. Dorothee Roth liest.</p>
+      <p class="alt"><a href="https://open.spotify.com/episode/4MMEJG9yk69WOGAVaP8nek">Auf Spotify hören</a></p>
+    </div>
+    <div class="card">
+      <div class="meta">Zürichsee · 2025</div>
+      <div class="player audio" data-sp="0l6Ql4ydn9IrFhwPyqYbcK"><span class="play"></span><span class="label">Spotify</span></div>
+      <h3>«Über See» mit Julia Weber</h3>
+    </div>
+    <div class="card">
+      <div class="meta">Zürichsee · 14. Juli 2024</div>
+      <div class="player" data-yt="CQ1La3EmsdE"><span class="play"></span><span class="label">Video</span></div>
+      <h3>Ronya Othmann zu Gast auf dem Zürichsee</h3>
+    </div>
+    <div class="card">
+      <div class="meta">Zürichsee · 7. Juni 2025</div>
+      <div class="player" data-yt="51oABqtlKZg"><span class="play"></span><span class="label">Video</span></div>
+      <h3>Tomer Dotan-Dreyfus, Lesung</h3>
+    </div>
+    <div class="card">
+      <div class="meta">Gespräch</div>
+      <div class="player" data-yt="DTprsG5LR0o"><span class="play"></span><span class="label">Video</span></div>
+      <h3>Thomas Zurbuchen: Galilei und das Wesen der Wissenschaft</h3>
+    </div>
+  </div>
+</section>
+
+<section id="rhein">
+  <h2>Rhein</h2>
+  <p class="lead">Literarisch-historische Fahrten zwischen Schaffhausen und dem Bodensee.</p>
+  <div class="grid">
+    <div class="card feature">
+      <div class="meta">Schaffhausen–Wangen · 27. September 2025</div>
+      <div class="player" data-yt="WswkBcQ73EM"><span class="play"></span><span class="label">Video</span></div>
+      <h3>«Über Fluss» mit Anne Overlack</h3>
+      <p>Moderation Bettina Spoerri. Die Historikerin Anne Overlack erzählt die Geschichte der jüdischen Familie Wolf aus Öhningen-Wangen durch das 20. Jahrhundert.</p>
+      <p class="alt"><a href="https://open.spotify.com/episode/78ToRGPCErZy9ZhRENPpuu">Auf Spotify hören</a></p>
+    </div>
+    <div class="card">
+      <div class="meta">Rhein · 2025</div>
+      <div class="player" data-yt="XZYGTAkGnxs"><span class="play"></span><span class="label">Video</span></div>
+      <h3>Literarische Fahrten «Über Fluss»: die ganze Fahrt</h3>
+    </div>
+    <div class="card">
+      <div class="meta">Basislager Zürich · 26. September 2026</div>
+      <div class="player" data-yt="qZ2_H-4Cgc0"><span class="play"></span><span class="label">Video</span></div>
+      <h3>Lesefest im Basislager</h3>
+      <p>Geplant auf dem Rhein, wegen des tiefen Wasserstands ins Basislager verlegt.</p>
+    </div>
+  </div>
+</section>
+
+<section id="denkmal">
+  <h2>Denkmäler und Erinnerungsräume</h2>
+  <p class="lead">Digitale Denkmäler: Erinnerung, die an einen Ort gebunden ist.</p>
+  <div class="grid">
+    <div class="card">
+      <div class="meta">Audio-Experience</div>
+      <div class="player" data-yt="Vgq-42c4PsA"><span class="play"></span><span class="label">Video</span></div>
+      <h3>Digital Denkmal #1</h3>
+      <p>Eine Audio-Experience. Das Video ersetzt die Erfahrung vor Ort nicht.</p>
+    </div>
+    <div class="card">
+      <div class="meta">Lausanne · 2023</div>
+      <div class="player" data-yt="V6M1dGFmTs0"><span class="play"></span><span class="label">Video</span></div>
+      <h3>Immortal Room: Denkmal für Welat</h3>
+    </div>
+    <div class="card">
+      <div class="meta">Berlin · 2024</div>
+      <div class="player" data-yt="oAFxbDNmOL4"><span class="play"></span><span class="label">Video</span></div>
+      <h3>The Berlin Tokens: Lied beim Kottbusser Tor</h3>
+      <p>Musik: Adnan Çelik.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="funding">
+      
+      <span class="bak">Mit Unterstützung des Bundesamtes für Kultur BAK</span>
+    </div>
+    <div>Maison du Futur · <a href="https://www.maison-du-futur.ch">maison-du-futur.ch</a> · <a href="/">frei-27.ch</a> · <a href="https://theaterpodcast.ch">theaterpodcast.ch</a></div>
+    <div class="note">Videos werden erst beim Anklicken geladen (YouTube ohne Cookies). Spotify setzt beim Laden des Players Cookies.</div>
+  </div>
+</footer>
+
+<script>
+document.querySelectorAll('.player[data-yt]').forEach(function(p){
+  var id=p.getAttribute('data-yt');
+  p.style.backgroundImage='url(https://i.ytimg.com/vi/'+id+'/hqdefault.jpg)';
+  p.addEventListener('click',function(){
+    p.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
+  },{once:true});
+});
+document.querySelectorAll('.player[data-sp]').forEach(function(p){
+  var id=p.getAttribute('data-sp');
+  p.addEventListener('click',function(){
+    p.innerHTML='<iframe src="https://open.spotify.com/embed/episode/'+id+'" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>';
+  },{once:true});
+});
+</script>
+</body>
+</html>
