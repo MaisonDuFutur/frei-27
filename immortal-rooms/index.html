@@ -51,6 +51,13 @@ footer{border-top:1px solid var(--line);padding:48px 0 64px;color:var(--grey);fo
 .funding .bak{font-family:Oswald,Arial,sans-serif;letter-spacing:.06em;color:var(--text);font-size:16px}
 .logo-slot{border:1px dashed #5a5340;color:#8f8467;font-size:12px;padding:10px 14px;font-family:Oswald,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase}
 .note{font-size:13px;color:#6f6b63;margin-top:18px}
+.stage{margin-top:8px}
+.stage-player{aspect-ratio:16/9;width:100%}
+.stage-text h3{font-family:Oswald,Arial,sans-serif;font-weight:400;font-size:clamp(22px,3vw,30px);margin:16px 0 4px}
+.stage-text .meta{font-family:Oswald,Arial,sans-serif;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-top:16px}
+.stage-text p{font-size:17px;color:#cfcac0;margin:6px 0 0;max-width:70ch}
+.stage-text .hint{font-size:14px;color:var(--grey)}
+.card .player[data-yt].on{outline:2px solid var(--gold);outline-offset:3px}
 </style>
 </head>
 <body>
@@ -83,14 +90,13 @@ footer{border-top:1px solid var(--line);padding:48px 0 64px;color:var(--grey);fo
   </nav>
 </div>
 
-<section id="zweifel">
-  <div class="grid">
-    <div class="card feature">
-      <div class="meta">Zürichsee · 24. August 2025</div>
-      <div class="player" data-yt="9tf7AM8BHzg"><span class="play"></span><span class="label">Video</span></div>
-      <h3>Nachtmeerfahrt mit Stefan Zweifel</h3>
-      <p>Eine Fahrt über den Zürichsee mit Stefan Zweifel zu C. G. Jung: Psychoanalyse, die Nachtmeerfahrt der Seele und Jungs Antisemitismus.</p>
-    </div>
+<section id="zweifel" class="stage">
+  <div class="player stage-player" id="stage" data-yt="9tf7AM8BHzg"><span class="play"></span><span class="label">Video</span></div>
+  <div class="stage-text">
+    <div class="meta" id="stage-meta">Zürichsee · 24. August 2025</div>
+    <h3 id="stage-title">Nachtmeerfahrt mit Stefan Zweifel</h3>
+    <p id="stage-desc">Eine Fahrt über den Zürichsee mit Stefan Zweifel zu C. G. Jung: Psychoanalyse, die Nachtmeerfahrt der Seele und Jungs Antisemitismus.</p>
+    <p class="hint">Ein Video weiter unten anwählen: Es läuft dann hier im grossen Fenster.</p>
   </div>
 </section>
 
@@ -126,6 +132,12 @@ footer{border-top:1px solid var(--line);padding:48px 0 64px;color:var(--grey);fo
   <h2>Kilchberg und Zürichsee</h2>
   <p class="lead">2024 und 2025. Lesungen, Gespräche und Installationen auf dem Friedhof, im Garten und auf dem Schiff.</p>
   <div class="grid">
+    <div class="card">
+      <div class="meta">Zürichsee · 24. August 2025</div>
+      <div class="player" data-yt="9tf7AM8BHzg"><span class="play"></span><span class="label">Video</span></div>
+      <h3>Nachtmeerfahrt mit Stefan Zweifel</h3>
+      <p>Eine Fahrt über den Zürichsee mit Stefan Zweifel zu C. G. Jung: Psychoanalyse, die Nachtmeerfahrt der Seele und Jungs Antisemitismus.</p>
+    </div>
     <div class="card">
       <div class="meta">Zürichsee · 2025</div>
       <div class="player" data-yt="fdHJOnJZjZU"><span class="play"></span><span class="label">Video</span></div>
@@ -255,12 +267,25 @@ footer{border-top:1px solid var(--line);padding:48px 0 64px;color:var(--grey);fo
 </footer>
 
 <script>
+var stage=document.getElementById('stage');
+function play(id){stage.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';}
 document.querySelectorAll('.player[data-yt]').forEach(function(p){
   var id=p.getAttribute('data-yt');
   p.style.backgroundImage='url(https://i.ytimg.com/vi/'+id+'/hqdefault.jpg)';
+  if(p===stage){p.addEventListener('click',function(){if(!stage.querySelector('iframe'))play(stage.getAttribute('data-yt'));});return;}
   p.addEventListener('click',function(){
-    p.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
-  },{once:true});
+    var c=p.closest('.card');
+    document.querySelectorAll('.player.on').forEach(function(x){x.classList.remove('on')});
+    p.classList.add('on');
+    stage.setAttribute('data-yt',id);
+    stage.style.backgroundImage='url(https://i.ytimg.com/vi/'+id+'/hqdefault.jpg)';
+    var m=c.querySelector('.meta'),h=c.querySelector('h3'),d=c.querySelector('p:not(.alt)');
+    document.getElementById('stage-meta').textContent=m?m.textContent:'';
+    document.getElementById('stage-title').textContent=h?h.textContent:'';
+    document.getElementById('stage-desc').textContent=d?d.textContent:'';
+    play(id);
+    document.getElementById('zweifel').scrollIntoView({behavior:'smooth',block:'start'});
+  });
 });
 document.querySelectorAll('.player[data-sp]').forEach(function(p){
   var id=p.getAttribute('data-sp');
