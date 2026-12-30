@@ -179,7 +179,8 @@ async function beginne(){
   lager.k=schluesselText;sichere();$("start1").textContent=C.start[0];$("start2").textContent=C.start[1];
   hole("h","image/webp").then(u=>{document.querySelector(".kopf").style.backgroundImage=`url(${u})`;
     const l=$("licht").style;l.webkitMaskImage=l.maskImage=`url(${u})`});
-  for(const n of Object.keys(C.ton))blobs[n]=hole(n,"audio/mpeg");
+  const eigen=Object.values(C.orte).flatMap(o=>Object.values(o.ton||{})); // Begrüssungen einzelner Orte erst bei der Wahl laden
+  for(const n of Object.keys(C.ton))if(!eigen.includes(n))blobs[n]=hole(n,"audio/mpeg");
   const buendel=hole("s").then(JSON.parse);
   for(const n of Object.keys(C.satz))blobs[n]=buendel.then(b=>URL.createObjectURL(new Blob([Uint8Array.from(atob(b[n]),c=>c.charCodeAt(0))],{type:"audio/mpeg"})));
   const l=lager.ort;if(C.orte[l]&&lager.orte[l]&&lager.orte[l].frei){waehleOrt(l);kinoBereit()}else zeige("start");
@@ -188,7 +189,7 @@ async function beginne(){
 /* ---------- Ton: ein einziges Element, damit iOS es nach dem ersten Tippen freigibt ---------- */
 const ton=$("ton");let tonJetzt=null,tonEnde=0;
 async function sprich(n,danach){
-  tonJetzt=n;let u;
+  n=((C.orte[ort]||{}).ton||{})[n]||n;tonJetzt=n;let u;
   try{u=await blobs[n]}catch(e){if(C.ton[n]){blobs[n]=hole(n,"audio/mpeg");try{u=await blobs[n]}catch(e2){}}}
   if(tonJetzt!==n)return;
   const texte=C.ton[n]||[[0,C.satz[n]]];
@@ -235,6 +236,7 @@ function orteListe(){
 }
 function waehleOrt(id){
   ort=id;lager.ort=id;stand=lager.orte[id]||{};lager.orte[id]=stand;sichere();ziel=C.orte[id].ziel;
+  for(const n of Object.values(C.orte[id].ton||{}))if(!blobs[n]){blobs[n]=hole(n,"audio/mpeg");blobs[n].catch(()=>{})}
   dist=null;spur=null;kurs=null;treffer=0;proben=[];bezug=null;lage="";letzteLage="";gesagt={};riKand=riLetzte="";riZeit=0;
   gesetzt=false;if(film.readyState>0){gesetzt=true;film.currentTime=stand.t||0}
 }
