@@ -132,7 +132,7 @@ body.da #lichtkreis{animation:kreisen 9s linear infinite}
 const $=id=>document.getElementById(id);
 const hash=new URLSearchParams(location.hash.slice(1));
 // Beim Neuladen ohne # (z. B. Startbildschirm) den gemerkten Schlüssel nehmen
-const LAGER="superwalk1";
+const ORT=(hash.get("o")||"").replace(/[^a-z]/g,""),LAGER="superwalk1"+ORT; // jeder Ort merkt sich seinen eigenen Stand
 let stand={};try{stand=JSON.parse(localStorage.getItem(LAGER)||"{}")}catch(e){}
 const merke=o=>{Object.assign(stand,o);try{localStorage.setItem(LAGER,JSON.stringify(stand))}catch(e){}};
 const schluesselText=hash.get("k")||stand.k;
@@ -157,7 +157,7 @@ async function beginne(){
   try{
     const roh=Uint8Array.from(atob(schluesselText.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
     key=await crypto.subtle.importKey("raw",roh,"AES-GCM",false,["decrypt"]);
-    C=JSON.parse(await hole("c"));
+    C=JSON.parse(await hole("c"+ORT));
   }catch(e){$("zutext").textContent=navigator.onLine===false?"No connection. Please try again.":"This link does not open the door. Please copy it completely.";return}
   merke({k:schluesselText});ziel=C.ziel;$("start1").textContent=C.start[0];$("start2").textContent=C.start[1];
   hole("h","image/webp").then(u=>{document.querySelector(".kopf").style.backgroundImage=`url(${u})`;
