@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#03060f">
+<title>Robert Walser App</title>
+<meta name="apple-mobile-web-app-title" content="Walser App">
+<style>
+@font-face{font-family:"Oswald";src:url("../oswald.ttf") format("truetype");font-weight:200 700}
+@font-face{font-family:"Playfair";src:url("../playfair.ttf") format("truetype");font-weight:400 900}
+:root{--glut:#ff7a1e;--nah:0;--kopf:min(62vw,42vh,380px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:#03060f;color:#eef;font-family:"Playfair",Georgia,serif;-webkit-user-select:none;user-select:none}
+.himmel{position:fixed;inset:0;background:
+ radial-gradient(90% 60% at 50% 42%,rgba(52,92,190,calc(.20 + var(--nah)*.45)),transparent 70%),
+ linear-gradient(#02040b,#081230 55%,#0e1c44 80%,#1a2450);transition:filter 3s}
+body.da .himmel{filter:saturate(1.35) brightness(1.5)}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+section{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;
+ padding:calc(env(safe-area-inset-top) + 22px) 24px calc(env(safe-area-inset-bottom) + 26px)}
+section.an{display:flex}
+.caps{font-family:"Oswald",sans-serif;font-weight:300;letter-spacing:.3em;text-transform:uppercase;font-size:13px;color:#aab4d8;margin:0}
+h1{font-weight:500;font-size:clamp(30px,8.5vw,46px);line-height:1.12;margin:0}
+p{font-size:18px;line-height:1.45;margin:0;max-width:32ch}
+.leise{color:#aab4d8;font-size:15px}
+button{font:400 17px "Oswald",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#120700;background:var(--glut);border:0;border-radius:99px;
+ padding:18px 34px;min-height:58px;box-shadow:0 0 44px rgba(255,122,30,.55);cursor:pointer}
+button.still{background:rgba(255,255,255,.08);color:#fff;box-shadow:none;border:1px solid rgba(255,255,255,.35);font-size:14px;padding:12px 22px;min-height:48px}
+button:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.puls{animation:puls 2.2s infinite ease-in-out}
+@keyframes puls{50%{transform:scale(1.05);box-shadow:0 0 80px rgba(255,122,30,.95)}}
+
+/* Startseite: Taschenlampe wie auf der Hauptseite */
+#lampe{position:fixed;inset:0;background:#000;display:none;touch-action:none}
+#lampe.an{display:block}
+#lampe .bildnis{position:absolute;inset:0;background:url(../robert-walser/walser_1899.jpg) 42% 12%/cover;filter:contrast(1.05) sepia(.18)}
+#veil{position:absolute;inset:0;background:radial-gradient(circle var(--r,150px) at var(--x,50%) var(--y,34%),rgba(0,0,0,0) 0,rgba(0,0,0,.22) 45%,rgba(0,0,0,.955) 100%)}
+#funke{position:absolute;width:10px;height:10px;border-radius:50%;background:#fff;left:var(--x,50%);top:var(--y,34%);transform:translate(-50%,-50%);box-shadow:0 0 12px 4px var(--glut),0 0 40px 12px rgba(255,60,0,.45);animation:flackern 1.8s infinite}
+@keyframes flackern{0%,100%{opacity:1}40%{opacity:.75}55%{opacity:.95}70%{opacity:.6}}
+#lampe:after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.82) 38%,#000);pointer-events:none}
+#start,#zu{pointer-events:none}#start button{pointer-events:auto}
+#start p,#start h1{text-shadow:0 0 18px #000,0 0 6px #000}
+
+/* Kopf mit wanderndem Licht */
+#buehne{position:fixed;left:50%;top:44%;width:var(--kopf);height:var(--kopf);transform:translate(-50%,-50%);display:none;touch-action:none}
+#buehne.an{display:block}
+#neige{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .25s ease-out;animation:atem 7s infinite ease-in-out}
+@keyframes atem{50%{translate:0 -6px;scale:1.015}}
+#schein{position:absolute;inset:-45%;border-radius:50%;background:radial-gradient(circle,rgba(120,160,255,calc(.28 + var(--nah)*.4)),transparent 62%)}
+.kopf,#licht{position:absolute;inset:0;background-size:contain;background-position:center;background-repeat:no-repeat}
+.kopf{filter:saturate(.55) brightness(calc(.62 + var(--nah)*.4)) contrast(1.08)}
+#licht{-webkit-mask-size:contain;mask-size:contain;-webkit-mask-position:center;mask-position:center;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;mix-blend-mode:color-dodge;opacity:.85}
+#lichtkreis{position:absolute;inset:-30%;background:radial-gradient(circle at 50% 12%,rgba(255,150,60,.75),rgba(255,110,20,.28) 26%,transparent 50%)}
+#ring{position:absolute;inset:-21%;display:none}
+#ring.an{display:block}
+#ring svg{width:100%;height:100%;overflow:visible}
+body.da #ring{display:none}
+body.da .kopf{filter:saturate(.95) brightness(1.12) contrast(1.05);transition:filter 3s}
+body.da #lichtkreis{animation:kreisen 9s linear infinite}
+@keyframes kreisen{to{rotate:360deg}}
+
+#meter{font-family:"Oswald",sans-serif;font-weight:300;font-size:clamp(64px,21vw,112px);line-height:.95;font-variant-numeric:tabular-nums}
+#meter small{font-size:.32em;letter-spacing:.12em;color:#aab4d8;margin-left:.2em}
+.unten{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%}
+#untertitel{min-height:5.6em;display:flex;align-items:center;justify-content:center;font-size:20px;text-shadow:0 2px 14px #000}
+#kino{background:#000;padding:0;justify-content:center}
+#kino video{width:100%;height:100%;object-fit:contain;background:#000}
+#kino .drueber{position:absolute;inset:0;display:none;flex-direction:column;gap:18px;align-items:center;justify-content:center;background:rgba(3,6,15,.72)}
+#kino .drueber.an{display:flex}
+.unsichtbar{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#schwarz{position:fixed;inset:0;background:#000;display:none;z-index:9;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;touch-action:none;cursor:none}
+#schwarz.an{display:flex}
+#schwarz p{transition:opacity 1.5s;color:#8a94b5}
+#schwarz.leer p{opacity:0}
+#schwarz.halten p,#schwarz.ruf p{opacity:1;transition-duration:.2s}
+#schwarz.ruf p{color:var(--glut);animation:puls2 2s infinite}
+@keyframes puls2{50%{opacity:.35}}
+#dunkel{width:min(100%,360px);padding:16px 20px;line-height:1.25;font-size:20px}
+#dunkel small{display:block;font:400 14px "Playfair",serif;letter-spacing:0;text-transform:none;margin-top:3px}
+#satz{text-shadow:0 0 12px #03060f,0 0 4px #03060f}#satz.lang{font-size:15px;max-width:44ch}
+@media (max-height:620px){#dunkel{padding:10px 18px;font-size:18px}#dunkel small{font-size:13px}.leise{font-size:13px;max-width:44ch}.unten{gap:9px}#buehne{top:38%}:root{--kopf:36vh}#lampe:after{inset:40% 0 0}#meter{font-size:58px}p{font-size:16px}h1{font-size:26px}#untertitel{font-size:17px}}
+@media (prefers-reduced-motion:reduce){#neige,.puls,body.da #lichtkreis{animation:none}}
+</style>
+</head>
+<body>
+<div class="himmel"></div>
+<canvas id="schnee" aria-hidden="true"></canvas>
+
+<div id="lampe" class="an" aria-hidden="true"><div class="bildnis"></div><div id="veil"></div><div id="funke"></div></div>
+
+<div id="buehne" aria-hidden="true">
+  <div id="schein"></div>
+  <div id="neige"><div class="kopf"></div><div id="licht"><div id="lichtkreis"></div></div></div>
+  <div id="ring"><svg viewBox="-100 -100 200 200">
+    <defs><linearGradient id="schweif" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff7a1e" stop-opacity="0"/><stop offset=".5" stop-color="#ff7a1e"/><stop offset="1" stop-color="#ff7a1e" stop-opacity="0"/></linearGradient>
+    <filter id="glut" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <circle r="88" fill="none" stroke="#9fb4ff" stroke-opacity=".22" stroke-width=".7" stroke-dasharray=".7 4.6"/>
+    <g filter="url(#glut)"><path d="M-62 -62.4A88 88 0 0 1 62 -62.4" fill="none" stroke="url(#schweif)" stroke-width="2.2"/>
+    <path d="M0 -114L13 -86L0 -92L-13 -86Z" fill="#ffb27a"/></g></svg></div>
+</div>
+
+<section id="zu" class="an"><p class="caps">FREI 27</p><p id="zutext" class="leise">…</p><p></p></section>
+
+<section id="start"><div><p class="caps">FREI 27</p><h1>Robert Walser App</h1></div>
+  <div class="unten"><p id="start1"></p><p id="start2" class="leise"></p>
+  <button id="los" class="puls">Start walking</button>
+  <p class="leise">Sound on. Please allow location and compass. Your position stays on this phone.</p></div></section>
+
+<section id="weg"><p id="satz">Go there.</p>
+  <div class="unten"><div id="meter" aria-hidden="true">…</div><p id="hinweis" class="leise">Looking for you …</p>
+  <button id="sitze" class="still" hidden>I am sitting on the bench</button>
+  <p class="leise">Do not go into lock mode, because that disconnects you from me. Just go into black mode here.</p>
+  <button id="dunkel">Black mode<small>The app keeps running. You can put your phone in your pocket.</small></button></div></section>
+
+<section id="ankunft"><p class="caps">The blue hour</p>
+  <div class="unten"><p id="untertitel"></p><button id="oeffnen">Open the Supercut</button></div></section>
+
+<section id="kino"><video id="film" playsinline controls preload="none" controlslist="nodownload" aria-label="Supercut of Robert Walser's The Walk"></video>
+  <div class="drueber" id="weiter"><p class="caps" id="weitertext">The Supercut</p><button id="spielen">Play</button><button id="vonvorn" class="still" hidden>From the beginning</button></div></section>
+
+<div id="schwarz" role="button" aria-label="Black mode is on. Press and hold for two seconds to wake the screen."><p id="schwarztext">Black mode is on. The app keeps running.<br>Press and hold for two seconds to wake it.</p></div>
+
+<div id="ansage" class="unsichtbar" role="status" aria-live="polite"></div>
+<audio id="ton" preload="auto"></audio>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const hash=new URLSearchParams(location.hash.slice(1));
+// Beim Neuladen ohne # (z. B. Startbildschirm) den gemerkten Schlüssel nehmen
+const LAGER="superwalk1";
+let stand={};try{stand=JSON.parse(localStorage.getItem(LAGER)||"{}")}catch(e){}
+const merke=o=>{Object.assign(stand,o);try{localStorage.setItem(LAGER,JSON.stringify(stand))}catch(e){}};
+const schluesselText=hash.get("k")||stand.k;
+const TEST=hash.has("test");
+if(hash.has("reset")){const k=schluesselText;stand={};merke({k})}
+let C=null,ziel=null,wo=null,kompass=null,kurs=null,pfeil=0,phase="zu",naechste=0,letzteAnsage=0,startZeit=0,dist=null,genau=null,imKino=false;
+const blobs={};
+
+function zeige(id){for(const s of document.querySelectorAll("section"))s.classList.toggle("an",s.id===id);phase=id;
+  $("buehne").classList.toggle("an",id!=="kino"&&id!=="zu"&&id!=="start");$("lampe").classList.toggle("an",id==="zu"||id==="start");$("schnee").style.display=id==="zu"||id==="start"?"none":"";$("ring").classList.toggle("an",id==="weg");
+  document.body.classList.toggle("da",id==="ankunft")}
+
+/* ---------- Entschlüsseln: Der Schlüssel steht nur im Link, hinter dem # ---------- */
+let key;
+async function hole(name,typ){
+  const r=await fetch("d/"+name+".bin");if(!r.ok)throw new Error(name+" "+r.status);
+  const b=new Uint8Array(await r.arrayBuffer());
+  const klar=await crypto.subtle.decrypt({name:"AES-GCM",iv:b.slice(0,12)},key,b.slice(12));
+  return typ?URL.createObjectURL(new Blob([klar],{type:typ})):new TextDecoder().decode(klar)}
+async function beginne(){
+  if(!schluesselText){$("zutext").textContent="This door opens only with your personal link.";return}
+  try{
+    const roh=Uint8Array.from(atob(schluesselText.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+    key=await crypto.subtle.importKey("raw",roh,"AES-GCM",false,["decrypt"]);
+    C=JSON.parse(await hole("c"));
+  }catch(e){$("zutext").textContent=navigator.onLine===false?"No connection. Please try again.":"This link does not open the door. Please copy it completely.";return}
+  merke({k:schluesselText});ziel=C.ziel;$("start1").textContent=C.start[0];$("start2").textContent=C.start[1];
+  hole("h","image/webp").then(u=>{document.querySelector(".kopf").style.backgroundImage=`url(${u})`;
+    const l=$("licht").style;l.webkitMaskImage=l.maskImage=`url(${u})`});
+  for(const n of Object.keys(C.ton))blobs[n]=hole(n,"audio/mpeg");
+  const buendel=hole("s").then(JSON.parse);
+  for(const n of Object.keys(C.satz))blobs[n]=buendel.then(b=>URL.createObjectURL(new Blob([Uint8Array.from(atob(b[n]),c=>c.charCodeAt(0))],{type:"audio/mpeg"})));
+  if(stand.frei){kinoBereit()}else zeige("start");
+}
+
+/* ---------- Ton: ein einziges Element, damit iOS es nach dem ersten Tippen freigibt ---------- */
+const ton=$("ton");let tonJetzt=null;
+async function sprich(n,danach){
+  tonJetzt=n;let u;
+  try{u=await blobs[n]}catch(e){if(C.ton[n]){blobs[n]=hole(n,"audio/mpeg");try{u=await blobs[n]}catch(e2){}}}
+  if(tonJetzt!==n)return;
+  const texte=C.ton[n]||[[0,C.satz[n]]];
+  ton.ontimeupdate=()=>{let t="";for(const[s,x]of texte)if(ton.currentTime>=s)t=x;if(phase==="ankunft")$("untertitel").textContent=t;else if(phase==="weg"&&t){$("satz").textContent=t;$("satz").classList.toggle("lang",t.length>110)}};
+  let fertig=false;const ende=()=>{if(fertig||tonJetzt!==n)return;fertig=true;tonJetzt=null;danach&&danach()};
+  ton.onended=ende;ton.onerror=ende;
+  if(!u)return ende();
+  ton.src=u;
+  try{await ton.play()}catch(e){if(e.name!=="AbortError"){if(phase==="ankunft")$("untertitel").textContent=texte.map(t=>t[1]).slice(0,2).join(" ");ende()}}
+}
+// Winzige Stille, um den Ton im ersten Tippen freizuschalten
+const STILLE="data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQgAAAAAAAAAAAAAAA==";
+
+/* ---------- Bildschirm wach halten ---------- */
+let wach=null;
+async function wachhalten(){try{if("wakeLock"in navigator&&!document.hidden&&phase!=="zu"&&phase!=="start"){if(!wach||wach.released)wach=await navigator.wakeLock.request("screen")}}catch(e){if(phase==="weg")$("ansage").textContent="The screen may switch off by itself. Then simply unlock your phone, the app goes on."}}
+setInterval(wachhalten,15000);
+
+/* ---------- Start: alle Freigaben in einem Tippen ---------- */
+$("los").onclick=()=>{
+  ton.src=STILLE;ton.play().catch(()=>{});
+  const D=window.DeviceOrientationEvent;
+  const komp=()=>{addEventListener("deviceorientationabsolute",dreh);addEventListener("deviceorientation",dreh)};
+  if(D&&D.requestPermission)D.requestPermission().then(r=>{if(r==="granted")komp()}).catch(()=>{});else komp();
+  startZeit=Date.now();zeige("weg");wachhalten();
+  if(TEST)simuliere();else if("geolocation"in navigator)orten();else keinGPS();
+  sprich("a1",()=>{if(phase==="weg")sprich("sperre",()=>{naechste=Date.now()+4000})});
+  naechste=Date.now()+30000;
+};
+let watch=null;
+function orten(){if(watch!==null)navigator.geolocation.clearWatch(watch);
+  watch=navigator.geolocation.watchPosition(p=>position(p.coords.latitude,p.coords.longitude,p.coords.accuracy,p.coords.heading,p.coords.speed),
+  e=>{if(e.code===1)keinGPS();else if(dist===null)$("hinweis").textContent="Looking for you … step into the open."},{enableHighAccuracy:true,maximumAge:1000,timeout:20000})}
+function keinGPS(){$("meter").textContent="?";$("hinweis").textContent="No location. Allow it for this website in your phone's settings, then reload. Or simply go to the bench.";$("sitze").hidden=false}
+
+const rad=Math.PI/180;
+function abstand(a,b,c,d){const x=(d-b)*rad*Math.cos((a+c)/2*rad),y=(c-a)*rad;return Math.hypot(x,y)*6371000}
+function richtung(a,b,c,d){const y=Math.sin((d-b)*rad)*Math.cos(c*rad),x=Math.cos(a*rad)*Math.sin(c*rad)-Math.sin(a*rad)*Math.cos(c*rad)*Math.cos((d-b)*rad);return(Math.atan2(y,x)/rad+360)%360}
+let spur=null,peilung=0,treffer=0;
+function position(la,lo,acc,head,speed){
+  wo=[la,lo];genau=acc;dist=abstand(la,lo,ziel[0],ziel[1]);peilung=richtung(la,lo,ziel[0],ziel[1]);
+  if(!spur)spur=wo;else if(abstand(...spur,la,lo)>Math.max(8,Math.min(acc,20))){kurs=richtung(...spur,la,lo);spur=wo}
+  if(head!=null&&!isNaN(head)&&speed>.6)kurs=head;
+  if(phase!=="weg")return;
+  const d=dist>=1000?(dist/1000).toFixed(1):Math.round(dist);
+  $("meter").innerHTML=d+"<small>"+(dist>=1000?"km":"m")+"</small>";
+  document.documentElement.style.setProperty("--nah",Math.max(0,Math.min(1,1-dist/400)).toFixed(3));
+  $("hinweis").textContent=(kompass===null&&kurs===null)?"Hold your phone upright and walk a few steps, then the arrow finds its way.":(acc>30?`Position accurate to about ${Math.round(acc)} m`:(dist<60?C.nah:""));
+  if(Date.now()-letzteAnsage>20000){letzteAnsage=Date.now();$("ansage").textContent=(dist>=1000?d+" kilometers":d+" meters")+" to go"}
+  // Ausweg: nah genug oder GPS so ungenau, dass Quinn schon dort sein kann
+  if(dist<60||(dist-acc<C.radius&&dist<150))$("sitze").hidden=false;
+  // Freischaltung: zweimal hintereinander im Umkreis, damit ein GPS-Sprung nicht genügt
+  treffer=(dist<=C.radius&&acc<=50)?treffer+1:0;
+  if(treffer>=2)return ankommen();
+  waehleSatz();
+}
+/* Sätze: Schwellen einmal, sonst je nach Lage, ohne rasche Wiederholung */
+const beutel={};
+function zieh(art,liste){if(!beutel[art]||!beutel[art].length){beutel[art]=liste.slice().sort(()=>Math.random()-.5)}return beutel[art].pop()}
+let proben=[],letzteLage="";
+function waehleSatz(){
+  const jetzt=Date.now();proben.push({t:jetzt,d:dist,w:wo});proben=proben.filter(p=>jetzt-p.t<50000);
+  if(tonJetzt)return;
+  const gesagt=stand.gesagt||[];
+  const s=C.schwellen.filter(x=>dist<=x[0]&&dist>x[0]*.6&&!gesagt.includes(x[0])).pop();
+  if(s&&jetzt>naechste-14000){merke({gesagt:[...new Set([...gesagt,...C.schwellen.map(x=>x[0]).filter(x=>x>=s[0])])]});naechste=jetzt+30000;return sprich(s[1])}
+  if(jetzt<naechste||dist>2500)return;
+  const alt=proben.find(p=>jetzt-p.t<=45000)||proben[0],dauer=jetzt-alt.t;if(dauer<18000)return;
+  const weg=abstand(...alt.w,...wo),naeher=alt.d-dist,rausch=Math.min(25,Math.max(8,genau*.6));
+  let lage,n;
+  if(dist<40){lage="fast";n=zieh(lage,["f1","f2"])}
+  else if(weg<rausch){lage="steht";n=zieh(lage,["s1","s2","s3","s4"])}
+  else if(naeher<-rausch){lage="weg";n=zieh(lage,["w1","w2","w3","w4"])}
+  else{lage="naeher";
+    const ab=kurs===null?0:((peilung-kurs)%360+540)%360-180; // Gehrichtung aus dem GPS, gilt auch in der Tasche
+    if(letzteLage!=="seite"&&Math.abs(ab)>40&&Math.abs(ab)<120){lage="seite";n=ab<0?"l":"r"}
+    else n=zieh(lage,["n1","n2","n3","n4","n5","n6","n7","n8"])}
+  naechste=jetzt+(lage==="steht"&&letzteLage==="steht"?90000:lage==="fast"?25000:38000);letzteLage=lage;sprich(n);
+}
+function dreh(e){
+  let h=null;
+  if(typeof e.webkitCompassHeading==="number"&&e.webkitCompassHeading>=0)h=e.webkitCompassHeading;
+  else if((e.type==="deviceorientationabsolute"||e.absolute)&&e.alpha!=null)h=360-e.alpha;
+  if(h!==null)kompass=(h+((screen.orientation&&screen.orientation.angle)||0)+360)%360;
+  if(e.gamma!=null&&e.beta!=null){const g=Math.max(-30,Math.min(30,e.gamma)),b=Math.max(-30,Math.min(30,e.beta-50));$("neige").style.transform=`perspective(700px) rotateY(${g*.45}deg) rotateX(${-b*.3}deg)`}
+}
+function ankommen(){
+  if(phase!=="weg")return;
+  if(watch!==null){navigator.geolocation.clearWatch(watch);watch=null}
+  merke({frei:1});navigator.vibrate&&navigator.vibrate([80,60,80,60,220]);
+  zeige("ankunft");document.documentElement.style.setProperty("--nah",1);funken();$("ansage").textContent="You have arrived.";
+  if(sw.classList.contains("an")){clearTimeout(swL);$("schwarztext").innerHTML="You have arrived.<br>Press and hold for two seconds.";sw.classList.remove("leer");sw.classList.add("ruf")}
+  sprich("a2",()=>$("oeffnen").classList.add("puls"));
+}
+$("sitze").onclick=ankommen;
+// Notausgang für Sama: drei Sekunden auf den Kopf drücken
+let druck;const b=$("buehne");
+b.addEventListener("pointerdown",()=>{druck=setTimeout(()=>{if(phase==="weg")ankommen()},3000)});
+for(const x of["pointerup","pointercancel","pointerleave"])b.addEventListener(x,()=>clearTimeout(druck));
+b.addEventListener("contextmenu",e=>e.preventDefault());
+
+/* ---------- Schwarzmodus: Bild schwarz, Bildschirm bleibt technisch wach ---------- */
+const sw=$("schwarz");let swT,swL;
+$("dunkel").onclick=()=>{sw.className="an";$("schwarztext").innerHTML="Black mode is on. The app keeps running.<br>Press and hold for two seconds to wake it.";
+  wachhalten();clearTimeout(swL);swL=setTimeout(()=>sw.classList.add("leer"),5000);
+  const de=document.documentElement;if(de.requestFullscreen)de.requestFullscreen({navigationUI:"hide"}).catch(()=>{})};
+function hell(){sw.className="";if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
+sw.addEventListener("pointerdown",e=>{e.preventDefault();sw.classList.add("halten");swT=setTimeout(hell,2000)});
+for(const x of["pointerup","pointercancel","pointerleave"])sw.addEventListener(x,()=>{clearTimeout(swT);sw.classList.remove("halten")});
+sw.addEventListener("contextmenu",e=>e.preventDefault());
+
+/* ---------- Film ---------- */
+const film=$("film");let gesetzt=false,quelle=0;
+const zeit=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");
+function ladeFilm(){if(film.src)return;film.src=C.film[quelle]}
+film.addEventListener("loadedmetadata",()=>{if(!gesetzt){gesetzt=true;const t=stand.t||0;if(t>2&&t<film.duration-4)film.currentTime=t}});
+film.addEventListener("timeupdate",()=>{if(imKino&&!film.paused&&film.currentTime>1&&Math.abs(film.currentTime-(stand.t||0))>1)merke({t:film.currentTime})});
+film.addEventListener("ended",()=>{merke({t:0,fertig:1});overlay("The End","Watch again")});
+film.addEventListener("error",()=>{if(quelle<C.film.length-1){quelle++;gesetzt=false;film.src=C.film[quelle];if(imKino)spiele()}else overlay("The film does not load. Check your connection.","Try again")});
+film.addEventListener("playing",()=>{if(imKino)$("weiter").classList.remove("an")});
+function overlay(text,knopf,vorn){$("weitertext").textContent=text;$("spielen").textContent=knopf;$("vonvorn").hidden=!vorn;$("weiter").classList.add("an")}
+function spiele(){film.muted=false;const p=film.play();if(p)p.catch(e=>{if(e.name==="NotAllowedError"||film.paused)bietAn()})}
+function bietAn(){const t=film.currentTime||stand.t||0;t>2?overlay("Welcome back","Continue at "+zeit(t),true):overlay("The Supercut","Play")}
+function kinoBereit(){imKino=true;zeige("kino");ladeFilm();bietAn();wachhalten()}
+$("oeffnen").onclick=()=>{
+  $("oeffnen").disabled=true;$("oeffnen").classList.remove("puls");
+  // Film im selben Tippen stumm anspielen: So darf er später von selbst mit Ton starten
+  ladeFilm();film.muted=true;const p=film.play();if(p)p.then(()=>{if(!imKino){film.pause();film.currentTime=stand.t||0}}).catch(()=>{});
+  sprich("a3",()=>{imKino=true;zeige("kino");spiele();wachhalten()});
+};
+$("spielen").onclick=()=>{if(film.error){quelle=0;gesetzt=false;film.src=C.film[0]}if(film.ended)film.currentTime=0;$("weiter").classList.remove("an");spiele();wachhalten()};
+$("vonvorn").onclick=()=>{merke({t:0});film.currentTime=0;$("weiter").classList.remove("an");spiele()};
+
+/* ---------- Unterbruch: WhatsApp, Anruf, Sperrbildschirm ---------- */
+let tonOffen=false,filmOffen=false;
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){tonOffen=!!tonJetzt;filmOffen=imKino&&!film.ended&&(!film.paused||filmOffen);if(imKino&&film.currentTime>1&&!film.ended)merke({t:film.currentTime});if(imKino)film.pause();return}
+  wachhalten();
+  if(phase==="weg"&&!TEST&&watch!==null)orten();
+  if(tonOffen&&tonJetzt&&ton.paused)ton.play().catch(()=>{const f=ton.onended;f&&f()});
+  if(imKino&&filmOffen){filmOffen=false;spiele()}
+});
+addEventListener("pagehide",()=>{if(imKino&&film.currentTime>1&&!film.ended)merke({t:film.currentTime})});
+
+/* ---------- Taschenlampe: folgt dem Finger, sonst wandert sie ---------- */
+(()=>{const l=$("lampe");let frei=true,t=0;const setze=(x,y)=>{l.style.setProperty("--x",x+"px");l.style.setProperty("--y",y+"px")};
+  l.style.setProperty("--r",Math.max(140,Math.min(innerWidth*.42,230))+"px");
+  const treibe=()=>{if(!l.classList.contains("an")&&phase!=="zu"&&phase!=="start")return;if(frei){t+=.006;setze(innerWidth*(.5+.26*Math.sin(t*1.3)),innerHeight*(.36+.14*Math.sin(t*2.1+1)))}requestAnimationFrame(treibe)};treibe();
+  let zurueck;const folge=e=>{if((phase!=="zu"&&phase!=="start")||(!e.clientX&&!e.clientY))return;frei=false;clearTimeout(zurueck);zurueck=setTimeout(()=>frei=true,6000);setze(e.clientX,e.clientY)};
+  addEventListener("pointermove",folge);addEventListener("pointerdown",folge)})();
+
+/* ---------- Schnee, der zum Ziel zieht ---------- */
+const cv=$("schnee"),g=cv.getContext("2d");let W,H,flocken=[],glut=[];
+const ruhig=matchMedia("(prefers-reduced-motion:reduce)").matches;
+function groesse(){const r=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*r;cv.height=H*r;g.setTransform(r,0,0,r,0,0);
+  flocken=Array.from({length:ruhig?25:90},()=>({x:Math.random()*W,y:Math.random()*H,z:.3+Math.random()*.9,p:Math.random()*7}))}
+addEventListener("resize",groesse);groesse();
+function funken(){for(let i=0;i<(ruhig?20:170);i++){const a=Math.random()*7,v=1+Math.random()*6;glut.push({x:W/2,y:H*.44,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1.5,l:1,s:1+Math.random()*2.4})}}
+let vorher=0;
+function bild(t){
+  requestAnimationFrame(bild);if(document.hidden||phase==="kino")return;
+  const dt=Math.min(3,(t-vorher)/16.7);vorher=t;
+  const blick=kompass!==null?kompass:kurs;
+  const soll=phase==="weg"&&dist!==null&&blick!==null?peilung-blick:null;
+  if(soll!==null){const diff=((soll-pfeil)%360+540)%360-180;pfeil+=diff*Math.min(1,.12*dt)}
+  $("ring").style.opacity=soll===null?.25:1;$("ring").style.transform=`rotate(${pfeil}deg)`;
+  if(phase==="weg")$("lichtkreis").style.transform=`rotate(${pfeil}deg)`;
+  g.clearRect(0,0,W,H);
+  const wx=soll===null?0:Math.sin(pfeil*rad),wy=soll===null?0:-Math.cos(pfeil*rad);
+  for(const f of flocken){f.p+=.01*dt;f.x+=(Math.sin(f.p)*.3+wx*1.1)*f.z*dt;f.y+=(.55+wy*.9)*f.z*dt;
+    if(f.y>H+5)f.y=-5;if(f.y<-6)f.y=H+4;if(f.x>W+5)f.x=-5;if(f.x<-6)f.x=W+4;
+    g.globalAlpha=.25+f.z*.45;g.fillStyle="#dfe8ff";g.beginPath();g.arc(f.x,f.y,f.z*1.7,0,7);g.fill()}
+  for(const f of glut){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.975;f.vy=f.vy*.975+.018*dt;f.l-=.0042*dt;
+    if(f.l>0){g.globalAlpha=f.l;g.fillStyle=f.s>2.2?"#ffe0b8":"#ff8a32";g.beginPath();g.arc(f.x,f.y,f.s,0,7);g.fill()}}
+  glut=glut.filter(f=>f.l>0);if(phase==="ankunft"&&!ruhig&&Math.random()<.25)glut.push({x:Math.random()*W,y:H+4,vx:0,vy:-1.6-Math.random()*1.5,l:1,s:1+Math.random()*1.6});
+  g.globalAlpha=1;
+}
+requestAnimationFrame(bild);
+
+/* ---------- Testmodus ohne GPS: läuft in rund 40 Sekunden zur Bank ---------- */
+function simuliere(){let m=+(hash.get("test")||0)||620;const tempo=m/80;const tick=()=>{if(phase!=="weg")return;
+  position(ziel[0]+(m*.8)/111200,ziel[1]+(m*.6)/75400,8,null,0);if(kompass===null)kurs=200+Math.sin(m/60)*35;
+  if(m>4)m=Math.max(4,m-tempo);setTimeout(tick,500)};tick()}
+
+addEventListener("hashchange",()=>location.reload());
+beginne();
+</script>
+</body>
+</html>
