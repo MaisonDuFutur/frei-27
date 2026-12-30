@@ -43,7 +43,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:4px}
 @keyframes flackern{0%,100%{opacity:1}40%{opacity:.75}55%{opacity:.95}70%{opacity:.6}}
 #lampe:after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.82) 38%,#000);pointer-events:none}
 #start,#zu{pointer-events:none}#start button{pointer-events:auto}
-#start p,#start h1{text-shadow:0 0 18px #000,0 0 6px #000}
+#zu p,#start p,#start h1{text-shadow:0 0 18px #000,0 0 6px #000}
 
 /* Kopf mit wanderndem Licht */
 #buehne{position:fixed;left:50%;top:44%;width:var(--kopf);height:var(--kopf);transform:translate(-50%,-50%);display:none;touch-action:none}
@@ -169,14 +169,14 @@ async function beginne(){
 }
 
 /* ---------- Ton: ein einziges Element, damit iOS es nach dem ersten Tippen freigibt ---------- */
-const ton=$("ton");let tonJetzt=null;
+const ton=$("ton");let tonJetzt=null,tonEnde=0;
 async function sprich(n,danach){
   tonJetzt=n;let u;
   try{u=await blobs[n]}catch(e){if(C.ton[n]){blobs[n]=hole(n,"audio/mpeg");try{u=await blobs[n]}catch(e2){}}}
   if(tonJetzt!==n)return;
   const texte=C.ton[n]||[[0,C.satz[n]]];
   ton.ontimeupdate=()=>{let t="";for(const[s,x]of texte)if(ton.currentTime>=s)t=x;if(phase==="ankunft")$("untertitel").textContent=t;else if(phase==="weg"&&t){$("satz").textContent=t;$("satz").classList.toggle("lang",t.length>110)}};
-  let fertig=false;const ende=()=>{if(fertig||tonJetzt!==n)return;fertig=true;tonJetzt=null;danach&&danach()};
+  let fertig=false;const ende=()=>{if(fertig||tonJetzt!==n)return;fertig=true;tonJetzt=null;tonEnde=Date.now();danach&&danach()};
   ton.onended=ende;ton.onerror=ende;
   if(!u)return ende();
   ton.src=u;
@@ -198,7 +198,8 @@ $("los").onclick=()=>{
   if(D&&D.requestPermission)D.requestPermission().then(r=>{if(r==="granted")komp()}).catch(()=>{});else komp();
   startZeit=Date.now();zeige("weg");wachhalten();
   if(TEST)simuliere();else if("geolocation"in navigator)orten();else keinGPS();
-  sprich("a1",()=>{if(phase==="weg")sprich("sperre",()=>{naechste=Date.now()+4000})});
+  sprich("a1",()=>{naechste=Date.now()+25000;setTimeout(()=>{ // Hinweis nur, solange er den Schwarzmodus noch nicht gefunden hat
+    if(phase==="weg"&&!tonJetzt&&!sw.classList.contains("an"))sprich("sperre",()=>{naechste=Date.now()+5000})},7000)});
   naechste=Date.now()+30000;
 };
 let watch=null;
@@ -228,28 +229,38 @@ function position(la,lo,acc,head,speed){
   if(treffer>=2)return ankommen();
   waehleSatz();
 }
-/* Sätze: Schwellen einmal, sonst je nach Lage, ohne rasche Wiederholung */
-const beutel={};
-function zieh(art,liste){if(!beutel[art]||!beutel[art].length){beutel[art]=liste.slice().sort(()=>Math.random()-.5)}return beutel[art].pop()}
 let proben=[],letzteLage="";
+/* Richtung ansagen: nur aus der Laufbewegung (gilt auch in der Tasche), nur wenn sie klar und über einige Sekunden gleich ist */
+let riKand="",riSeit=0,riLetzte="",riZeit=0;
+function richtungsAnsage(jetzt){
+  if(dist<25||genau>35){riKand="";return null}
+  const weit=Math.max(12,genau);
+  const alt=proben.filter(p=>abstand(...p.w,...wo)>=weit).pop();
+  if(!alt||jetzt-alt.t>25000){riKand="";return null}
+  const ab=((peilung-richtung(...alt.w,...wo)+540)%360)-180,a=Math.abs(ab);
+  const k=a>135?"u":a>40?(ab>0?"r":"l"):a<22?"g":"";
+  if(k!==riKand){riKand=k;riSeit=jetzt;return null}
+  if(!k||jetzt-riSeit<6000||(k==="u"&&lage!=="cold"))return null;
+  if(k==="g"){if(!riLetzte||riLetzte==="g"||jetzt-riZeit>90000){riLetzte="g";return null}}
+  else if(jetzt-riZeit<(k===riLetzte?60000:25000))return null;
+  riLetzte=k;riZeit=jetzt;return k}
+/* Wenig reden: warm und kalt wie im Suchspiel, Richtung nur bei nötiger Korrektur, sonst Stille */
+let bezug=null,lage="",gesagt={};
 function waehleSatz(){
   const jetzt=Date.now();proben.push({t:jetzt,d:dist,w:wo});proben=proben.filter(p=>jetzt-p.t<50000);
-  if(tonJetzt)return;
-  const gesagt=stand.gesagt||[];
-  const s=C.schwellen.filter(x=>dist<=x[0]&&dist>x[0]*.6&&!gesagt.includes(x[0])).pop();
-  if(s&&jetzt>naechste-14000){merke({gesagt:[...new Set([...gesagt,...C.schwellen.map(x=>x[0]).filter(x=>x>=s[0])])]});naechste=jetzt+30000;return sprich(s[1])}
-  if(jetzt<naechste||dist>2500)return;
-  const alt=proben.find(p=>jetzt-p.t<=45000)||proben[0],dauer=jetzt-alt.t;if(dauer<18000)return;
-  const weg=abstand(...alt.w,...wo),naeher=alt.d-dist,rausch=Math.min(25,Math.max(8,genau*.6));
-  let lage,n;
-  if(dist<40){lage="fast";n=zieh(lage,["f1","f2"])}
-  else if(weg<rausch){lage="steht";n=zieh(lage,["s1","s2","s3","s4"])}
-  else if(naeher<-rausch){lage="weg";n=zieh(lage,["w1","w2","w3","w4"])}
-  else{lage="naeher";
-    const ab=kurs===null?0:((peilung-kurs)%360+540)%360-180; // Gehrichtung aus dem GPS, gilt auch in der Tasche
-    if(letzteLage!=="seite"&&Math.abs(ab)>40&&Math.abs(ab)<120){lage="seite";n=ab<0?"l":"r"}
-    else n=zieh(lage,["n1","n2","n3","n4","n5","n6","n7","n8"])}
-  naechste=jetzt+(lage==="steht"&&letzteLage==="steht"?90000:lage==="fast"?25000:38000);letzteLage=lage;sprich(n);
+  if(bezug===null)bezug=dist;
+  if(tonJetzt||jetzt<naechste)return;
+  const l=proben.filter(p=>jetzt-p.t<6000),d=l.reduce((a,p)=>a+p.d,0)/l.length,still=jetzt-tonEnde; // geglättete Entfernung
+  const sag=n=>{letzteLage=n;sprich(n)};
+  if(dist>25000)return;
+  if(!gesagt.www&&d<=30&&still>4000){gesagt.www=gesagt.ww=1;bezug=d;lage="warm";return sag("www")}
+  if(still<15000)return;
+  if(!gesagt.ww&&d<=60){gesagt.ww=1;bezug=d;lage="warm";return sag("ww")}
+  for(const[m,n,f]of[[500,"t500",30],[100,"t100",15]])if(!gesagt[n]&&d<=m&&d>m-f&&lage!=="cold"){gesagt[n]=1;bezug=d;return sag(n)}
+  if(d>bezug+Math.max(25,genau)){bezug=d;if(lage!=="cold"||still>60000){lage="cold";return sag("cold")}}
+  const ri=richtungsAnsage(jetzt);if(ri)return sag(ri);
+  if(lage==="cold"){if(d<bezug-20){lage="warm";bezug=d;return sag("warm")}bezug=Math.max(bezug,d);return}
+  if(d<bezug-(d>300?150:80)&&still>45000){lage="warm";bezug=d;return sag("warm")}
 }
 function dreh(e){
   let h=null;
@@ -351,9 +362,10 @@ function bild(t){
 }
 requestAnimationFrame(bild);
 
-/* ---------- Testmodus ohne GPS: läuft in rund 40 Sekunden zur Bank ---------- */
-function simuliere(){let m=+(hash.get("test")||0)||620;const tempo=m/80;const tick=()=>{if(phase!=="weg")return;
-  position(ziel[0]+(m*.8)/111200,ziel[1]+(m*.6)/75400,8,null,0);if(kompass===null)kurs=200+Math.sin(m/60)*35;
+/* ---------- Testmodus ohne GPS: läuft in zwei Minuten in Schlangenlinien zur Bank ---------- */
+function simuliere(){let m=+(hash.get("test")||0)||300;const tempo=m/240;const tick=()=>{if(phase!=="weg")return;
+  const q=m*.24*Math.sin(m/30); // seitlich neben der Linie
+  position(ziel[0]+(m*.8-q*.6)/111200,ziel[1]+(m*.6+q*.8)/75400,8,null,0);
   if(m>4)m=Math.max(4,m-tempo);setTimeout(tick,500)};tick()}
 
 addEventListener("hashchange",()=>location.reload());
