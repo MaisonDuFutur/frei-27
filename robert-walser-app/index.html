@@ -90,6 +90,7 @@ body.da #lichtkreis{animation:kreisen 9s linear infinite}
 #dunkel{width:min(100%,360px);padding:16px 20px;line-height:1.25;font-size:20px}
 #dunkel small{display:block;font:400 14px "Playfair",serif;letter-spacing:0;text-transform:none;margin-top:3px}
 #satz{text-shadow:0 0 12px #03060f,0 0 4px #03060f}#satz.lang{font-size:15px;max-width:44ch}
+@media (max-height:700px){#orte{gap:9px}#orte button{min-height:68px;padding:9px 22px}}
 @media (max-height:620px){#dunkel{padding:10px 18px;font-size:18px}.text{min-height:30px;padding:0 12px}#dunkel small{font-size:13px}.leise{font-size:13px;max-width:44ch}.unten{gap:9px}#buehne{top:38%}:root{--kopf:36vh}#lampe:after{inset:40% 0 0}#meter{font-size:58px}p{font-size:16px}h1{font-size:26px}#untertitel{font-size:17px}}
 @media (prefers-reduced-motion:reduce){#neige,.puls,body.da #lichtkreis{animation:none}}
 </style>
@@ -243,7 +244,7 @@ function orteListe(){
 function waehleOrt(id){
   ort=id;lager.ort=id;stand=lager.orte[id]||{};lager.orte[id]=stand;sichere();ziel=C.orte[id].ziel;
   for(const n of Object.values(C.orte[id].ton||{}))if(!blobs[n]){blobs[n]=hole(n,"audio/mpeg");blobs[n].catch(()=>{})}
-  dist=null;spur=null;kurs=null;treffer=0;proben=[];bezug=null;lage="";letzteLage="";gesagt={};riKand=riLetzte="";riZeit=0;
+  dist=null;spur=null;kurs=null;treffer=0;proben=[];bezug=null;strecke=null;lage="";letzteLage="";gesagt={};riKand=riLetzte="";riZeit=0;
   gesetzt=false;if(film.readyState>0){gesetzt=true;film.currentTime=stand.t||0}
 }
 function losZu(id){
@@ -301,7 +302,7 @@ function richtungsAnsage(jetzt){
   else if(jetzt-riZeit<(k===riLetzte?60000:25000))return null;
   riLetzte=k;riZeit=jetzt;return k}
 /* Wenig reden: warm und kalt wie im Suchspiel, Richtung nur bei nötiger Korrektur, sonst Stille */
-let bezug=null,lage="",gesagt={};
+let bezug=null,lage="",gesagt={},strecke=null;
 function waehleSatz(){
   const jetzt=Date.now();proben.push({t:jetzt,d:dist,w:wo});proben=proben.filter(p=>jetzt-p.t<50000);
   if(bezug===null)bezug=dist;
@@ -312,6 +313,9 @@ function waehleSatz(){
   if(!gesagt.www&&d<=30&&still>4000){gesagt.www=gesagt.ww=1;bezug=d;lage="warm";return sag("www")}
   if(still<15000)return;
   if(!gesagt.ww&&d<=60){gesagt.ww=1;bezug=d;lage="warm";return sag("ww")}
+  // Erzählung auf halbem Weg, nur an Orten mit eigenem Text dafür, einmal und nur mit genug Weg vor sich
+  if(strecke===null)strecke=d;
+  if((C.orte[ort].ton||{}).halb&&!stand.halb&&strecke>200&&d<=Math.max(strecke/2,150)&&d>100){merke({halb:1});return sprich("halb",()=>{bezug=null;proben=[];lage=""})}
   for(const[m,n,f]of[[500,"t500",30],[100,"t100",15]])if(!gesagt[n]&&d<=m&&d>m-f&&lage!=="cold"){gesagt[n]=1;bezug=d;return sag(n)}
   if(d>bezug+Math.max(25,genau)){bezug=d;if(lage!=="cold"||still>60000){lage="cold";return sag("cold")}}
   const ri=richtungsAnsage(jetzt);if(ri)return sag(ri);
