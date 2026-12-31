@@ -272,7 +272,7 @@ function orteListe(){
     if(wo){sortiert=true;l.sort((a,b)=>a.d-b.d);gesperrtBis=Date.now()+(kiste.children.length?500:0)}
     kiste.classList.toggle("viele",l.length>4);l.sort((a,b)=>!!a.o.tief-!!b.o.tief);
     kiste.replaceChildren(...l.map(x=>{const k=document.createElement("button"),n=document.createElement("span"),u=document.createElement("small"),b=document.createElement("b");
-      n.textContent=x.o.tief||x.o.name;u.textContent=x.o.unter+((lager.orte[x.id]||{}).frei?", already open":"");n.append(u);k.append(n,b);k.dataset.ort=x.id;if(x.o.tief)k.className="tief";
+      n.textContent=x.o.tief||x.o.name;u.textContent=[x.o.unter,(lager.orte[x.id]||{}).frei?"already open":""].filter(Boolean).join(", ");n.append(u);k.append(n,b);k.dataset.ort=x.id;if(x.o.tief)k.className="tief";
       k.onclick=()=>{if(Date.now()>gesperrtBis)x.o.warnung?warne(x.id):losZu(x.id)};return k}));
     hinweisOben()}
   for(const x of l)kiste.querySelector(`[data-ort="${x.id}"] b`).textContent=x.d===null||x.o.tief?"":weite(x.d); // beim tieferen Ort erst nach dem Antippen
