@@ -93,8 +93,9 @@ body.da #lichtkreis{animation:kreisen 9s linear infinite}
 #satz{text-shadow:0 0 12px #03060f,0 0 4px #03060f}#satz.lang{font-size:15px;max-width:44ch}
 #orte.viele{gap:9px}#orte.viele button{min-height:62px;padding:7px 20px}
 #orte .caps{margin:8px 0 0;font-size:12px}
+#orte .gleich{font-size:16px;max-width:none}
 #orte button.tief{background:#000!important;border:1px solid rgba(255,255,255,.45)!important;color:#fff;box-shadow:none}
-@media (max-height:620px){#orte.viele{gap:6px}#orte.viele button{min-height:50px;padding:3px 18px;font-size:15px}#orte.viele small{font-size:13px;margin-top:0}#orte.viele b{font-size:22px}}
+@media (max-height:620px){#orte.viele{gap:6px}#orte.viele button{min-height:50px;padding:3px 18px;font-size:15px}#orte.viele small{font-size:13px;margin-top:0}#orte.viele b{font-size:22px}#orte .gleich{font-size:14px}}
 /* Stiller Ort: dunkel, ohne Funken und Glühen */
 #warnung{background:#000;z-index:2}#bereit{background:#e8e6e0;color:#000;box-shadow:none}#warnung p{font-size:20px}#warnung .unten button{width:min(100%,320px)}
 #warnung .puls,body.leise .puls{animation:none}
@@ -267,7 +268,8 @@ function orteListe(){
     kiste.replaceChildren(...l.flatMap(x=>{const k=document.createElement("button"),n=document.createElement("span"),u=document.createElement("small"),b=document.createElement("b");
       n.textContent=x.o.name;u.textContent=x.o.unter+((lager.orte[x.id]||{}).frei?", already open":"");n.append(u);k.append(n,b);k.dataset.ort=x.id;if(x.o.tief)k.className="tief";
       k.onclick=()=>{if(Date.now()>gesperrtBis)x.o.warnung?warne(x.id):losZu(x.id)};
-      if(!x.o.tief)return[k];const h=document.createElement("p");h.className="caps";h.textContent=x.o.tief;return[h,k]}))}
+      if(!x.o.tief)return[k];const h=document.createElement("p");h.className="caps";h.textContent=x.o.tief;return[h,k]}));
+    if(C.gleich){const p=document.createElement("p");p.className="gleich";p.textContent=C.gleich;kiste.prepend(p)}}
   for(const x of l)kiste.querySelector(`[data-ort="${x.id}"] b`).textContent=x.d===null?"":weite(x.d);
   if(wo)$("wahlhinweis").textContent="The distance is measured in a straight line.";
 }
