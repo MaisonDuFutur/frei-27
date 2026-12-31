@@ -95,7 +95,7 @@ body.da #lichtkreis{animation:kreisen 9s linear infinite}
 #orte .caps{margin:8px 0 0;font-size:12px}
 #orte .gleich{font-size:16px;max-width:none}
 #orte button.tief{background:#000!important;border:1px solid rgba(255,255,255,.45)!important;color:#fff;box-shadow:none}
-@media (max-height:620px){#orte.viele{gap:6px}#orte.viele button{min-height:50px;padding:3px 18px;font-size:15px}#orte.viele small{font-size:13px;margin-top:0}#orte.viele b{font-size:22px}#orte .gleich{font-size:14px}}
+@media (max-height:620px){#orte.viele{gap:6px}#orte.viele button{min-height:50px;padding:3px 18px;font-size:15px}#orte.viele small{font-size:13px;margin-top:0}#orte.viele b{font-size:22px}#orte .gleich{font-size:14px;line-height:1.3}#orte .caps{margin-top:3px}}
 /* Stiller Ort: dunkel, ohne Funken und Glühen */
 #warnung{background:#000;z-index:2}#bereit{background:#e8e6e0;color:#000;box-shadow:none}#warnung p{font-size:20px}#warnung .unten button{width:min(100%,320px)}
 #warnung .puls,body.leise .puls{animation:none}
@@ -254,8 +254,11 @@ function stadtListe(){
     const da=Object.values(C.orte).filter(o=>o.stadt===s&&!o.tief).length;
     n.textContent=s;u.textContent=da?da+(da>1?" places":" place"):"Coming soon";n.append(u);k.append(n);k.dataset.stadt=s;k.disabled=!da;
     k.onclick=()=>{stadt=s;sortiert=false;kiste.replaceChildren();gesperrtBis=Date.now()+400;orteListe()};return k}));
+  hinweisOben(Object.values(C.orte).some(o=>o.tief));
 }
 $("anderestadt").onclick=()=>{stadt=null;sortiert=false;$("orte").replaceChildren();orteListe()};
+// Hinweis über den Listen: C.gleich, dazu C.tiefer, wo es den tieferen Ort gibt
+function hinweisOben(tiefer){if(!C.gleich)return;const p=document.createElement("p");p.className="gleich";p.textContent=C.gleich+(tiefer?" "+C.tiefer:"");$("orte").prepend(p)}
 const weite=d=>d>=1000?(d/1000).toFixed(1)+" km":Math.round(d/10)*10+" m";
 function orteListe(){
   if(C.staedte&&!stadt)return stadtListe();
@@ -269,7 +272,7 @@ function orteListe(){
       n.textContent=x.o.name;u.textContent=x.o.unter+((lager.orte[x.id]||{}).frei?", already open":"");n.append(u);k.append(n,b);k.dataset.ort=x.id;if(x.o.tief)k.className="tief";
       k.onclick=()=>{if(Date.now()>gesperrtBis)x.o.warnung?warne(x.id):losZu(x.id)};
       if(!x.o.tief)return[k];const h=document.createElement("p");h.className="caps";h.textContent=x.o.tief;return[h,k]}));
-    if(C.gleich){const p=document.createElement("p");p.className="gleich";p.textContent=C.gleich;kiste.prepend(p)}}
+    hinweisOben(l.some(x=>x.o.tief))}
   for(const x of l)kiste.querySelector(`[data-ort="${x.id}"] b`).textContent=x.d===null?"":weite(x.d);
   if(wo)$("wahlhinweis").textContent="The distance is measured in a straight line.";
 }
