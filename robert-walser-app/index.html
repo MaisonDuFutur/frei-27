@@ -184,7 +184,7 @@ async function beginne(){
   lager.k=schluesselText;sichere();$("start1").textContent=C.start[0];$("start2").textContent=C.start[1];
   hole("h","image/webp").then(u=>{document.querySelector(".kopf").style.backgroundImage=`url(${u})`;
     const l=$("licht").style;l.webkitMaskImage=l.maskImage=`url(${u})`});
-  const eigen=Object.values(C.orte).flatMap(o=>Object.values(o.ton||{})); // Begrüssungen einzelner Orte erst bei der Wahl laden
+  const eigen=[...Object.values(C.orte).flatMap(o=>Object.values(o.ton||{})),...wegToene()]; // Begrüssungen einzelner Orte und Erzählung erst bei der Wahl laden
   for(const n of Object.keys(C.ton))if(!eigen.includes(n))blobs[n]=hole(n,"audio/mpeg");
   const buendel=hole("s").then(JSON.parse);
   for(const n of Object.keys(C.satz))blobs[n]=buendel.then(b=>URL.createObjectURL(new Blob([Uint8Array.from(atob(b[n]),c=>c.charCodeAt(0))],{type:"audio/mpeg"})));
@@ -243,8 +243,8 @@ function orteListe(){
 }
 function waehleOrt(id){
   ort=id;lager.ort=id;stand=lager.orte[id]||{};lager.orte[id]=stand;sichere();ziel=C.orte[id].ziel;
-  for(const n of Object.values(C.orte[id].ton||{}))if(!blobs[n]){blobs[n]=hole(n,"audio/mpeg");blobs[n].catch(()=>{})}
-  dist=null;spur=null;kurs=null;treffer=0;proben=[];bezug=null;strecke=null;lage="";letzteLage="";gesagt={};riKand=riLetzte="";riZeit=0;
+  for(const n of [...Object.values(C.orte[id].ton||{}),...wegToene()])if(!blobs[n]){blobs[n]=hole(n,"audio/mpeg");blobs[n].catch(()=>{})}
+  dist=null;spur=null;kurs=null;treffer=0;proben=[];bezug=null;strecke=null;lage="";letzteLage="";gesagt={};riKand=riLetzte="";riZeit=0;wegEnde=0;wegOrt=null;
   gesetzt=false;if(film.readyState>0){gesetzt=true;film.currentTime=stand.t||0}
 }
 function losZu(id){
@@ -303,6 +303,23 @@ function richtungsAnsage(jetzt){
   riLetzte=k;riZeit=jetzt;return k}
 /* Wenig reden: warm und kalt wie im Suchspiel, Richtung nur bei nötiger Korrektur, sonst Stille */
 let bezug=null,lage="",gesagt={},strecke=null;
+/* Erzählung unterwegs: kurze Stücke der Reihe nach, dazwischen Stille, über den Weg verteilt. C.weg: [Name, Dauer in s].
+   Ein Stück beginnt nur, wenn es vor 80 m fertig wird. Reicht der Weg nicht für alles, fallen Stücke weg (C.wegfall, der Reihe nach). */
+let wegEnde=0,wegOrt=null;const STILLEZEIT=45;
+const wegToene=()=>(C.weg||[]).map(w=>fassung(w[0]));
+const fassung=n=>C.bis&&C.bis[n]&&Date.now()>=C.bis[n][0]?C.bis[n][1]:n; // andere Fassung ab einem Datum
+function naechstesStueck(d,jetzt){
+  if(!wegOrt)wegOrt=wo;
+  if(!C.weg||d>1200||lage==="cold"||abstand(...wegOrt,...wo)<25)return null; // nur wer wirklich geht, hört weiter
+  const zeit=(d-80)/1.25,pause=wegEnde?(jetzt-wegEnde)/1000:1e9;
+  let l=C.weg.slice(1+Math.max(-1,...(stand.weg||[]).map(n=>C.weg.findIndex(w=>w[0]===n)))); // nie zurückspringen
+  const summe=x=>x.reduce((a,w)=>a+w[1],0),passt=x=>summe(x)+STILLEZEIT*(x.length-1)-(x.some(w=>w[0]==="ri")?25:0)<=zeit; // nach Rilke reichen 20 s Pause
+  for(const weg of C.wegfall)if(!passt(l))l=l.filter(w=>!weg.includes(w[0]));
+  if(!l.length||l[0][1]>zeit)return null;
+  if(l[0][0]==="ri"&&!passt(l))return null; // Rilke nicht ankündigen, wenn das Gedicht keinen Platz mehr hat
+  const nachRilke=(stand.weg||[]).slice(-1)[0]==="ri"; // das Gedicht folgt der Ankündigung nach kürzerer Pause
+  const luft=!wegEnde?0:nachRilke?20:Math.max(STILLEZEIT,Math.min(110,(zeit+pause-summe(l))/(l.length+1)));
+  return pause>=luft?l[0][0]:null}
 function waehleSatz(){
   const jetzt=Date.now();proben.push({t:jetzt,d:dist,w:wo});proben=proben.filter(p=>jetzt-p.t<50000);
   if(bezug===null)bezug=dist;
@@ -313,9 +330,10 @@ function waehleSatz(){
   if(!gesagt.www&&d<=30&&still>4000){gesagt.www=gesagt.ww=1;bezug=d;lage="warm";return sag("www")}
   if(still<15000)return;
   if(!gesagt.ww&&d<=60){gesagt.ww=1;bezug=d;lage="warm";return sag("ww")}
-  // Erzählung auf halbem Weg, nur an Orten mit eigenem Text dafür, einmal und nur mit genug Weg vor sich
   if(strecke===null)strecke=d;
-  if((C.orte[ort].ton||{}).halb&&!stand.halb&&strecke>200&&d<=Math.max(strecke/2,150)&&d>100){merke({halb:1});return sprich("halb",()=>{bezug=null;proben=[];lage=""})}
+  if(!gesagt.nah&&d<=80&&d>62&&strecke>95&&C.ton.na){gesagt.nah=1;bezug=d;return sag("na")}
+  const stueck=naechstesStueck(d,jetzt);
+  if(stueck){merke({weg:[...(stand.weg||[]),stueck]});return sprich(fassung(stueck),()=>{wegEnde=Date.now();wegOrt=wo;bezug=null})}
   for(const[m,n,f]of[[500,"t500",30],[100,"t100",15]])if(!gesagt[n]&&d<=m&&d>m-f&&lage!=="cold"){gesagt[n]=1;bezug=d;return sag(n)}
   if(d>bezug+Math.max(25,genau)){bezug=d;if(lage!=="cold"||still>60000){lage="cold";return sag("cold")}}
   const ri=richtungsAnsage(jetzt);if(ri)return sag(ri);
