@@ -272,7 +272,7 @@ function position(la,lo,acc,head,speed){
   document.documentElement.style.setProperty("--nah",Math.max(0,Math.min(1,1-dist/400)).toFixed(3));
   $("hinweis").textContent=(kompass===null&&kurs===null)?"Hold your phone upright and walk a few steps, then the arrow finds its way.":(acc>30?`Position accurate to about ${Math.round(acc)} m`:(dist<60?C.orte[ort].nah:""));
   if(Date.now()-letzteAnsage>20000){letzteAnsage=Date.now();$("ansage").textContent=(dist>=1000?d+" kilometers":d+" meters")+" to go"}
-  // Ausweg: nah genug oder GPS so ungenau, dass Quinn schon dort sein kann
+  // Ausweg: nah genug oder GPS so ungenau, dass die Person schon dort sein kann
   if(dist<60||(dist-acc<C.radius&&dist<150))$("sitze").hidden=false;
   // Freischaltung: zweimal hintereinander im Umkreis, damit ein GPS-Sprung nicht genügt
   treffer=(dist<=C.radius&&acc<=50)?treffer+1:0;
@@ -328,7 +328,7 @@ function ankommen(){
   sprich("a2",()=>$("oeffnen").classList.add("puls"));
 }
 $("sitze").onclick=ankommen;
-// Notausgang für Sama: drei Sekunden auf den Kopf drücken
+// Notausgang: drei Sekunden auf den Kopf drücken
 let druck;const b=$("buehne");
 b.addEventListener("pointerdown",()=>{druck=setTimeout(()=>{if(phase==="weg")ankommen()},3000)});
 for(const x of["pointerup","pointercancel","pointerleave"])b.addEventListener(x,()=>clearTimeout(druck));
