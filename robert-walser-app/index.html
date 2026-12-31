@@ -91,6 +91,15 @@ body.da #lichtkreis{animation:kreisen 9s linear infinite}
 #dunkel{width:min(100%,360px);padding:16px 20px;line-height:1.25;font-size:20px}
 #dunkel small{display:block;font:400 14px "Playfair",serif;letter-spacing:0;text-transform:none;margin-top:3px}
 #satz{text-shadow:0 0 12px #03060f,0 0 4px #03060f}#satz.lang{font-size:15px;max-width:44ch}
+#orte.viele{gap:9px}#orte.viele button{min-height:62px;padding:7px 20px}
+#orte .caps{margin:8px 0 0;font-size:12px}
+#orte button.tief{background:#000!important;border:1px solid rgba(255,255,255,.45)!important;color:#fff;box-shadow:none}
+@media (max-height:620px){#orte.viele{gap:6px}#orte.viele button{min-height:50px;padding:3px 18px;font-size:15px}#orte.viele small{font-size:13px;margin-top:0}#orte.viele b{font-size:22px}}
+/* Stiller Ort: dunkel, ohne Funken und Glühen */
+#warnung{background:#000;z-index:2}#bereit{background:#e8e6e0;color:#000;box-shadow:none}#warnung p{font-size:20px}#warnung .unten button{width:min(100%,320px)}
+#warnung .puls,body.leise .puls{animation:none}
+body.leise button:not(.still):not(.text):not(#orte button){background:#e8e6e0;color:#000;box-shadow:none}
+body.leise .himmel{filter:brightness(.45) saturate(.5)}body.leise #ankunft{background:#000}body.leise #kino .drueber{background:#000}
 @media (max-height:700px){#orte{gap:9px}#orte button{min-height:68px;padding:9px 22px}}
 @media (max-height:620px){#dunkel{padding:10px 18px;font-size:18px}.text{min-height:30px;padding:0 12px}#dunkel small{font-size:13px}.leise{font-size:13px;max-width:44ch}.unten{gap:9px}#buehne{top:38%}:root{--kopf:36vh}#lampe:after{inset:40% 0 0}#meter{font-size:58px}p{font-size:16px}h1{font-size:26px}#untertitel{font-size:17px}}
 @media (prefers-reduced-motion:reduce){#neige,.puls,body.da #lichtkreis{animation:none}}
@@ -126,6 +135,9 @@ body.da #lichtkreis{animation:kreisen 9s linear infinite}
 <section id="wahl"><div><p class="caps">Robert Walser App</p><h1 style="font-size:clamp(26px,7.4vw,40px)" id="wahltitel">Which place would you like to visit?</h1></div>
   <div class="unten"><div id="orte"></div><p id="wahlhinweis" class="leise">Looking for you …</p><button id="anderestadt" class="text" hidden>Another city</button></div></section>
 
+<section id="warnung"><p class="caps" id="warnkopf"></p><p id="warntext"></p>
+  <div class="unten"><button id="bereit">I am ready</button><button id="nichtbereit" class="still">Choose another place</button></div></section>
+
 <section id="weg"><p id="satz">Go there.</p>
   <div class="unten"><div id="meter" aria-hidden="true">…</div><p id="hinweis" class="leise">Looking for you …</p>
   <button id="sitze" class="still" hidden>I am sitting on the bench</button>
@@ -133,8 +145,8 @@ body.da #lichtkreis{animation:kreisen 9s linear infinite}
   <button id="dunkel">Black mode<small>The app keeps running. You can put your phone in your pocket.</small></button>
   <button class="text andererort">Another place</button></div></section>
 
-<section id="ankunft"><p class="caps">The blue hour</p>
-  <div class="unten"><p id="untertitel"></p><button id="oeffnen">Open the Supercut</button></div></section>
+<section id="ankunft"><p class="caps" id="ankunftkopf">The blue hour</p>
+  <div class="unten"><p id="untertitel"></p><button id="oeffnen">Open the Supercut</button><button id="ankunftweg" class="still andererort" hidden>Choose another place</button></div></section>
 
 <section id="kino"><video id="film" playsinline controls preload="none" controlslist="nodownload" aria-label="Supercut of Robert Walser's The Walk"></video>
   <div class="drueber" id="weiter"><p class="caps" id="weitertext">The Supercut</p><button id="spielen">Play</button><button id="vonvorn" class="still" hidden>From the beginning</button><button class="text andererort">Another place</button></div></section>
@@ -164,9 +176,10 @@ const blobs={};
 
 const vorspiel=()=>phase==="zu"||phase==="start"||phase==="intro"||phase==="wahl";
 let leuchte=()=>{};
+const O=()=>C&&C.orte[ort]||{};
 function zeige(id){phase=id;for(const s of document.querySelectorAll("section"))s.classList.toggle("an",s.id===id);
-  $("buehne").classList.toggle("an",id==="weg"||id==="ankunft");const v=vorspiel();$("lampe").classList.toggle("an",v);$("schnee").style.display=v?"none":"";if(v)leuchte();$("ring").classList.toggle("an",id==="weg");
-  document.body.classList.toggle("da",id==="ankunft")}
+  const still=!!O().still;document.body.classList.toggle("leise",still&&id!=="wahl");$("buehne").classList.toggle("an",id==="weg"||id==="ankunft"&&!still);const v=vorspiel();$("lampe").classList.toggle("an",v);$("schnee").style.display=v?"none":"";if(v)leuchte();$("ring").classList.toggle("an",id==="weg");
+  document.body.classList.toggle("da",id==="ankunft"&&!still)}
 
 /* ---------- Entschlüsseln: Der Schlüssel steht nur im Link, hinter dem # ---------- */
 let key;
@@ -189,7 +202,7 @@ async function beginne(){
   for(const n of Object.keys(C.ton))if(!eigen.includes(n))blobs[n]=hole(n,"audio/mpeg");
   const buendel=hole("s").then(JSON.parse);
   for(const n of Object.keys(C.satz))blobs[n]=buendel.then(b=>URL.createObjectURL(new Blob([Uint8Array.from(atob(b[n]),c=>c.charCodeAt(0))],{type:"audio/mpeg"})));
-  const l=lager.ort;if(C.orte[l]&&lager.orte[l]&&lager.orte[l].frei){waehleOrt(l);kinoBereit()}else zeige("start");
+  const l=lager.ort;if(C.orte[l]&&lager.orte[l]&&lager.orte[l].frei&&!C.orte[l].still){waehleOrt(l);kinoBereit()}else zeige("start");
 }
 
 /* ---------- Ton: ein einziges Element, damit iOS es nach dem ersten Tippen freigibt ---------- */
@@ -199,12 +212,12 @@ async function sprich(n,danach){
   try{u=await blobs[n]}catch(e){if(C.ton[n]){blobs[n]=hole(n,"audio/mpeg");try{u=await blobs[n]}catch(e2){}}}
   if(tonJetzt!==n)return;
   const texte=C.ton[n]||[[0,C.satz[n]]];
-  ton.ontimeupdate=()=>{let t="";for(const[s,x]of texte)if(ton.currentTime>=s)t=x;if(phase==="ankunft")$("untertitel").textContent=t;else if(phase==="intro")$("introtext").textContent=t;else if(phase==="weg"&&t){$("satz").textContent=t;$("satz").classList.toggle("lang",t.length>110)}};
+  ton.ontimeupdate=()=>{let t="";for(const[s,x]of texte)if(ton.currentTime>=s)t=x;if(phase==="ankunft"){if(!O().still)$("untertitel").textContent=t}else if(phase==="intro")$("introtext").textContent=t;else if(phase==="weg"&&t){$("satz").textContent=t;$("satz").classList.toggle("lang",t.length>110)}};
   let fertig=false;const ende=()=>{if(fertig||tonJetzt!==n)return;fertig=true;tonJetzt=null;tonEnde=Date.now();danach&&danach()};
   ton.onended=ende;ton.onerror=ende;
   if(!u)return ende();
   ton.src=u;
-  try{await ton.play()}catch(e){if(e.name!=="AbortError"){if(phase==="ankunft")$("untertitel").textContent=texte.map(t=>t[1]).slice(0,2).join(" ");ende()}}
+  try{await ton.play()}catch(e){if(e.name!=="AbortError"){if(phase==="ankunft"&&!O().still)$("untertitel").textContent=texte.map(t=>t[1]).slice(0,2).join(" ");ende()}}
 }
 // Winzige Stille, um den Ton im ersten Tippen freizuschalten
 const STILLE="data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQgAAAAAAAAAAAAAAA==";
@@ -234,10 +247,10 @@ function zurWahl(){
 /* Zuerst die Stadt, dann ihre Orte. C.staedte: Namen in der Reihenfolge der Anzeige; eine Stadt ohne Orte zeigt «Coming soon» */
 let stadt=null;
 function stadtListe(){
-  const kiste=$("orte");if(kiste.querySelector("[data-stadt]"))return;
+  const kiste=$("orte");if(kiste.querySelector("[data-stadt]"))return;kiste.classList.toggle("viele",C.staedte.length>4);
   $("wahltitel").textContent="Where are you?";$("anderestadt").hidden=true;$("wahlhinweis").textContent="";
   kiste.replaceChildren(...C.staedte.map(s=>{const k=document.createElement("button"),n=document.createElement("span"),u=document.createElement("small");
-    const da=Object.values(C.orte).filter(o=>o.stadt===s).length;
+    const da=Object.values(C.orte).filter(o=>o.stadt===s&&!o.tief).length;
     n.textContent=s;u.textContent=da?da+(da>1?" places":" place"):"Coming soon";n.append(u);k.append(n);k.dataset.stadt=s;k.disabled=!da;
     k.onclick=()=>{stadt=s;sortiert=false;kiste.replaceChildren();gesperrtBis=Date.now()+400;orteListe()};return k}));
 }
@@ -250,22 +263,32 @@ function orteListe(){
   const l=Object.entries(C.orte).filter(([,o])=>!C.staedte||o.stadt===stadt).map(([id,o])=>({id,o,d:wo?abstand(...wo,...o.ziel):null})),kiste=$("orte");
   if(wo&&!sortiert||!kiste.children.length){ // nur einmal ordnen, damit nichts unter dem Finger springt
     if(wo){sortiert=true;l.sort((a,b)=>a.d-b.d);gesperrtBis=Date.now()+(kiste.children.length?500:0)}
-    kiste.replaceChildren(...l.map(x=>{const k=document.createElement("button"),n=document.createElement("span"),u=document.createElement("small"),b=document.createElement("b");
-      n.textContent=x.o.name;u.textContent=x.o.unter+((lager.orte[x.id]||{}).frei?", already open":"");n.append(u);k.append(n,b);k.dataset.ort=x.id;
-      k.onclick=()=>{if(Date.now()>gesperrtBis)losZu(x.id)};return k}))}
+    kiste.classList.toggle("viele",l.length>4);l.sort((a,b)=>!!a.o.tief-!!b.o.tief);
+    kiste.replaceChildren(...l.flatMap(x=>{const k=document.createElement("button"),n=document.createElement("span"),u=document.createElement("small"),b=document.createElement("b");
+      n.textContent=x.o.name;u.textContent=x.o.unter+((lager.orte[x.id]||{}).frei?", already open":"");n.append(u);k.append(n,b);k.dataset.ort=x.id;if(x.o.tief)k.className="tief";
+      k.onclick=()=>{if(Date.now()>gesperrtBis)x.o.warnung?warne(x.id):losZu(x.id)};
+      if(!x.o.tief)return[k];const h=document.createElement("p");h.className="caps";h.textContent=x.o.tief;return[h,k]}))}
   for(const x of l)kiste.querySelector(`[data-ort="${x.id}"] b`).textContent=x.d===null?"":weite(x.d);
   if(wo)$("wahlhinweis").textContent="The distance is measured in a straight line.";
 }
+function warne(id){const o=C.orte[id];$("warnkopf").textContent=o.name;$("warntext").textContent=o.warnung;zeige("warnung");wachhalten();
+  $("bereit").onclick=()=>losZu(id)}
+$("nichtbereit").onclick=()=>zurWahl();
+let filmVon=null;
 function waehleOrt(id){
   ort=id;stadt=C.orte[id].stadt||null;lager.ort=id;stand=lager.orte[id]||{};lager.orte[id]=stand;sichere();ziel=C.orte[id].ziel;
   for(const n of [...Object.values(C.orte[id].ton||{}),...wegToene()])if(!blobs[n]){blobs[n]=hole(n,"audio/mpeg");blobs[n].catch(()=>{})}
   dist=null;spur=null;kurs=null;treffer=0;proben=[];bezug=null;strecke=null;lage="";letzteLage="";gesagt={};riKand=riLetzte="";riZeit=0;wegEnde=0;wegOrt=null;
-  gesetzt=false;if(film.readyState>0){gesetzt=true;film.currentTime=stand.t||0}
+  const f=C.orte[id].filmbin||"";clearInterval(warten);
+  if(filmVon!==null&&filmVon!==f){film.pause();film.removeAttribute("src");film.load();quelle=0} // anderer Ort, anderer Film
+  filmVon=f;if(f&&!blobs[f]){blobs[f]=hole(f,"video/mp4");blobs[f].catch(()=>{delete blobs[f]})}
+  film.setAttribute("aria-label",C.orte[id].filmname||"Supercut of Robert Walser's The Walk");
+  gesetzt=false;if(film.readyState>0){gesetzt=true;film.currentTime=O().still?0:stand.t||0}
 }
 function losZu(id){
   const r=++runde;waehleOrt(id);
-  if(stand.frei){if(watch!==null){navigator.geolocation.clearWatch(watch);watch=null}return kinoBereit()}
-  $("sitze").hidden=true;$("oeffnen").disabled=false;$("meter").textContent="…";$("hinweis").textContent="Looking for you …";$("satz").textContent="Go there.";
+  if(stand.frei&&!O().still){if(watch!==null){navigator.geolocation.clearWatch(watch);watch=null}return kinoBereit()}
+  $("sitze").hidden=true;$("oeffnen").disabled=false;$("oeffnen").hidden=false;$("oeffnen").textContent="Open the Supercut";$("ankunftkopf").textContent="The blue hour";$("ankunftweg").hidden=true;$("untertitel").textContent="";$("meter").textContent="…";$("hinweis").textContent="Looking for you …";$("satz").textContent="Go there.";
   zeige("weg");wachhalten();naechste=Date.now()+30000;
   if(TEST)simuliere(r);else if(ohneOrt)keinGPS();else if(letzteLage4)position(...letzteLage4);
   sprich("a1",()=>{naechste=Date.now()+25000;setTimeout(()=>{ // Hinweis nur, solange er den Schwarzmodus noch nicht gefunden hat
@@ -277,7 +300,7 @@ let watch=null;
 function orten(){if(watch!==null)navigator.geolocation.clearWatch(watch);
   watch=navigator.geolocation.watchPosition(p=>position(p.coords.latitude,p.coords.longitude,p.coords.accuracy,p.coords.heading,p.coords.speed),
   e=>{if(e.code===1)keinGPS();else if(dist===null)if(phase!=="wahl"||!C.staedte||stadt)$(phase==="wahl"?"wahlhinweis":"hinweis").textContent="Looking for you … step into the open."},{enableHighAccuracy:true,maximumAge:1000,timeout:20000})}
-function keinGPS(){ohneOrt=true;if(phase==="wahl"){if(!C.staedte||stadt)$("wahlhinweis").textContent=KEINORT;return}$("meter").textContent="?";$("hinweis").textContent="No location. Allow it for this website in your phone's settings, then reload. Or simply go to the bench.";$("sitze").hidden=false}
+function keinGPS(){ohneOrt=true;if(phase==="wahl"){if(!C.staedte||stadt)$("wahlhinweis").textContent=KEINORT;return}$("meter").textContent="?";$("hinweis").textContent="No location. Allow it for this website in your phone's settings, then reload. Or simply go to the bench.";$("sitze").hidden=false;if(O().still){$("hinweis").textContent="No location. Allow it for this website in your phone's settings, then reload. This place opens only when you are there.";$("sitze").hidden=true}}
 
 const rad=Math.PI/180;
 function abstand(a,b,c,d){const x=(d-b)*rad*Math.cos((a+c)/2*rad),y=(c-a)*rad;return Math.hypot(x,y)*6371000}
@@ -295,9 +318,9 @@ function position(la,lo,acc,head,speed){
   $("hinweis").textContent=(kompass===null&&kurs===null)?"Hold your phone upright and walk a few steps, then the arrow finds its way.":(acc>30?`Position accurate to about ${Math.round(acc)} m`:(dist<60?C.orte[ort].nah:""));
   if(Date.now()-letzteAnsage>20000){letzteAnsage=Date.now();$("ansage").textContent=(dist>=1000?d+" kilometers":d+" meters")+" to go"}
   // Ausweg: nah genug oder GPS so ungenau, dass die Person schon dort sein kann
-  if(dist<60||(dist-acc<C.radius&&dist<150))$("sitze").hidden=false;
+  if(!O().still&&(dist<60||(dist-acc<C.radius&&dist<150)))$("sitze").hidden=false;
   // Freischaltung: zweimal hintereinander im Umkreis, damit ein GPS-Sprung nicht genügt
-  treffer=(dist<=C.radius&&acc<=50)?treffer+1:0;
+  treffer=(dist<=(O().radius||C.radius)&&acc<=50)?treffer+1:0;
   if(treffer>=2)return ankommen();
   waehleSatz();
 }
@@ -325,7 +348,7 @@ const wegToene=()=>(C.weg||[]).map(w=>fassung(w[0]));
 const fassung=n=>C.bis&&C.bis[n]&&Date.now()>=C.bis[n][0]?C.bis[n][1]:n; // andere Fassung ab einem Datum
 function naechstesStueck(d,jetzt){
   if(!wegOrt)wegOrt=wo;
-  if(!C.weg||d>1200||lage==="cold"||abstand(...wegOrt,...wo)<25)return null; // nur wer wirklich geht, hört weiter
+  if(!C.weg||O().still||d>1200||lage==="cold"||abstand(...wegOrt,...wo)<25)return null; // nur wer wirklich geht, hört weiter
   const zeit=(d-80)/1.25,pause=wegEnde?(jetzt-wegEnde)/1000:1e9;
   let l=C.weg.slice(1+Math.max(-1,...(stand.weg||[]).map(n=>C.weg.findIndex(w=>w[0]===n)))); // nie zurückspringen
   const summe=x=>x.reduce((a,w)=>a+w[1],0),passt=x=>summe(x)+STILLEZEIT*(x.length-1)-(x.some(w=>w[0]==="ri")?25:0)<=zeit; // nach Rilke reichen 20 s Pause
@@ -340,13 +363,13 @@ function waehleSatz(){
   if(bezug===null)bezug=dist;
   if(tonJetzt||jetzt<naechste)return;
   const l=proben.filter(p=>jetzt-p.t<6000),d=l.reduce((a,p)=>a+p.d,0)/l.length,still=jetzt-tonEnde; // geglättete Entfernung
-  const sag=n=>{letzteLage=n;sprich(n)};
+  const sag=n=>{letzteLage=n;if(O().still&&["www","ww","warm","cold"].includes(n))return;sprich(n)}; // am stillen Ort nur Führung
   if(dist>25000)return;
   if(!gesagt.www&&d<=30&&still>4000){gesagt.www=gesagt.ww=1;bezug=d;lage="warm";return sag("www")}
   if(still<15000)return;
   if(!gesagt.ww&&d<=60){gesagt.ww=1;bezug=d;lage="warm";return sag("ww")}
   if(strecke===null)strecke=d;
-  if(!gesagt.nah&&d<=80&&d>62&&strecke>95&&C.ton.na){gesagt.nah=1;bezug=d;return sag("na")}
+  if(!gesagt.nah&&d<=80&&d>62&&strecke>95&&C.ton.na&&!O().still){gesagt.nah=1;bezug=d;return sag("na")}
   const stueck=naechstesStueck(d,jetzt);
   if(stueck){merke({weg:[...(stand.weg||[]),stueck]});return sprich(fassung(stueck),()=>{wegEnde=Date.now();wegOrt=wo;bezug=null})}
   for(const[m,n,f]of[[500,"t500",30],[100,"t100",15]])if(!gesagt[n]&&d<=m&&d>m-f&&lage!=="cold"){gesagt[n]=1;bezug=d;return sag(n)}
@@ -365,15 +388,35 @@ function dreh(e){
 function ankommen(){
   if(phase!=="weg")return;
   if(watch!==null){navigator.geolocation.clearWatch(watch);watch=null}
-  merke({frei:1});navigator.vibrate&&navigator.vibrate([80,60,80,60,220]);
+  if(!O().still)merke({frei:1});
+  if(O().still){navigator.vibrate&&navigator.vibrate(200);stillDa();$("ansage").textContent="You have arrived.";ruf();return sprich("a2")}
+  navigator.vibrate&&navigator.vibrate([80,60,80,60,220]);
   zeige("ankunft");document.documentElement.style.setProperty("--nah",1);funken();$("ansage").textContent="You have arrived.";
-  if(sw.classList.contains("an")){clearTimeout(swL);$("schwarztext").innerHTML="You have arrived.<br>Press and hold for two seconds.";sw.classList.remove("leer");sw.classList.add("ruf")}
+  ruf();
   sprich("a2",()=>$("oeffnen").classList.add("puls"));
 }
+function ruf(){if(sw.classList.contains("an")){clearTimeout(swL);$("schwarztext").innerHTML="You have arrived.<br>Press and hold for two seconds.";sw.classList.remove("leer");sw.classList.add("ruf")}}
+/* Stiller Ort: warten bis zur Startzeit C.orte[..].ab, dann beginnt der Film von selbst */
+let warten=0;
+function stillDa(){
+  clearInterval(warten);imKino=false;zeige("ankunft");wachhalten();$("ankunftkopf").textContent=O().name;$("untertitel").textContent=O().vorher;
+  $("oeffnen").textContent="I am ready";$("oeffnen").hidden=false;$("oeffnen").disabled=false;$("oeffnen").classList.remove("puls");$("ankunftweg").hidden=false}
+async function stillBereit(){
+  const r=runde,n=O().filmbin;ton.pause();tonJetzt=null;$("oeffnen").disabled=true;
+  if(!film.src){$("oeffnen").textContent="Loading …";
+    if(!blobs[n]){blobs[n]=hole(n,"video/mp4");blobs[n].catch(()=>{delete blobs[n]})}
+    try{const u=await blobs[n];if(r!==runde||phase!=="ankunft")return;film.src=u}
+    catch(e){if(r===runde&&phase==="ankunft"){$("untertitel").textContent="No connection. Please try again.";$("oeffnen").textContent="Try again";$("oeffnen").disabled=false}return}}
+  if(TEST||Date.now()>=(O().ab||0))return kinoStill();
+  // im selben Tippen kurz anspielen, damit der Film später von selbst beginnen darf
+  film.muted=true;const p=film.play();if(p)p.then(()=>{if(!imKino){film.pause();film.currentTime=0}}).catch(()=>{});
+  $("oeffnen").hidden=true;$("untertitel").textContent=O().warten;
+  clearInterval(warten);warten=setInterval(()=>{if(r!==runde||phase!=="ankunft")return clearInterval(warten);if(Date.now()>=O().ab&&!document.hidden)kinoStill()},300)}
+function kinoStill(){clearInterval(warten);imKino=true;zeige("kino");spiele();wachhalten()}
 $("sitze").onclick=ankommen;
 // Notausgang: drei Sekunden auf den Kopf drücken
 let druck;const b=$("buehne");
-b.addEventListener("pointerdown",()=>{druck=setTimeout(()=>{if(phase==="weg")ankommen()},3000)});
+b.addEventListener("pointerdown",()=>{druck=setTimeout(()=>{if(phase==="weg"&&!O().still)ankommen()},3000)});
 for(const x of["pointerup","pointercancel","pointerleave"])b.addEventListener(x,()=>clearTimeout(druck));
 b.addEventListener("contextmenu",e=>e.preventDefault());
 
@@ -390,23 +433,25 @@ sw.addEventListener("contextmenu",e=>e.preventDefault());
 /* ---------- Film ---------- */
 const film=$("film");let gesetzt=false,quelle=0;
 const zeit=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");
-function ladeFilm(){if(film.src)return;film.src=C.film[quelle]}
-film.addEventListener("loadedmetadata",()=>{if(!gesetzt){gesetzt=true;const t=stand.t||0;if(t>2&&t<film.duration-4)film.currentTime=t}});
+const filmTitel=()=>O().filmname||"The Supercut";
+function ladeFilm(){if(film.src||O().filmbin)return;film.src=C.film[quelle]}
+film.addEventListener("loadedmetadata",()=>{if(!gesetzt){gesetzt=true;const t=O().still?0:stand.t||0;if(t>2&&t<film.duration-4)film.currentTime=t}});
 film.addEventListener("timeupdate",()=>{if(imKino&&!film.paused&&film.currentTime>1&&Math.abs(film.currentTime-(stand.t||0))>1)merke({t:film.currentTime})});
-film.addEventListener("ended",()=>{merke({t:0,fertig:1});overlay("The End","Watch again")});
-film.addEventListener("error",()=>{if(quelle<C.film.length-1){quelle++;gesetzt=false;film.src=C.film[quelle];if(imKino)spiele()}else overlay("The film does not load. Check your connection.","Try again")});
+film.addEventListener("ended",()=>{merke({t:0,fertig:1});overlay(O().filmname||"The End",O().still?"Play again":"Watch again")});
+film.addEventListener("error",()=>{if(!film.getAttribute("src"))return;if(!O().filmbin&&quelle<C.film.length-1){quelle++;gesetzt=false;film.src=C.film[quelle];if(imKino)spiele()}else overlay("The film does not load. Check your connection.","Try again")});
 film.addEventListener("playing",()=>{if(imKino)$("weiter").classList.remove("an")});
 function overlay(text,knopf,vorn){$("weitertext").textContent=text;$("spielen").textContent=knopf;$("vonvorn").hidden=!vorn;$("weiter").classList.add("an")}
 function spiele(){film.muted=false;const p=film.play();if(p)p.catch(e=>{if(e.name==="NotAllowedError"||film.paused)bietAn()})}
-function bietAn(){const t=film.currentTime||stand.t||0;t>2?overlay("Welcome back","Continue at "+zeit(t),true):overlay("The Supercut","Play")}
+function bietAn(){const t=film.currentTime||stand.t||0;t>2?overlay("Welcome back","Continue at "+zeit(t),true):overlay(filmTitel(),"Play")}
 function kinoBereit(){imKino=true;zeige("kino");ladeFilm();bietAn();wachhalten()}
 $("oeffnen").onclick=()=>{
+  if(O().still)return stillBereit();
   $("oeffnen").disabled=true;$("oeffnen").classList.remove("puls");
   // Film im selben Tippen stumm anspielen: So darf er später von selbst mit Ton starten
   ladeFilm();film.muted=true;const p=film.play();if(p)p.then(()=>{if(!imKino){film.pause();film.currentTime=stand.t||0}}).catch(()=>{});
   sprich("a3",()=>{imKino=true;zeige("kino");spiele();wachhalten()});
 };
-$("spielen").onclick=()=>{if(film.error){quelle=0;gesetzt=false;film.src=C.film[0]}if(film.ended)film.currentTime=0;$("weiter").classList.remove("an");spiele();wachhalten()};
+$("spielen").onclick=()=>{if(film.error&&!O().filmbin){quelle=0;gesetzt=false;film.src=C.film[0]}if(film.ended)film.currentTime=0;$("weiter").classList.remove("an");spiele();wachhalten()};
 $("vonvorn").onclick=()=>{merke({t:0});film.currentTime=0;$("weiter").classList.remove("an");spiele()};
 
 /* ---------- Unterbruch: WhatsApp, Anruf, Sperrbildschirm ---------- */
