@@ -98,6 +98,8 @@ body.da #lichtkreis{animation:kreisen 9s linear infinite}
 @media (max-height:620px){#orte.viele{gap:6px}#orte.viele button{min-height:50px;padding:3px 18px;font-size:15px}#orte.viele small{font-size:13px;margin-top:0}#orte.viele b{font-size:22px}#orte .gleich{font-size:14px;line-height:1.3}#orte .caps{margin-top:3px}}
 /* Stiller Ort: dunkel, ohne Funken und Glühen */
 #warnung{background:#000;z-index:2}#bereit{background:#e8e6e0;color:#000;box-shadow:none}#warnung p{font-size:20px}#warnung #warnort{white-space:pre-line;font-size:17px}#warnung .unten button{width:min(100%,320px)}
+#start .sturm,.sturm{background:#ffd23c;color:#000;text-shadow:none;font-size:18px;line-height:1.3;font-weight:600;padding:10px 16px;border-radius:14px;margin:0 auto 16px;max-width:340px}#warnung .sturm{font-size:16px;padding:7px 14px;margin-bottom:8px}.sturm[hidden]{display:none}
+@media (max-height:620px){#warnung #warntext{font-size:17px;line-height:1.35}#warnung #warnort{font-size:16px;line-height:1.3}}
 #warnung .puls,body.leise .puls{animation:none}
 body.leise button:not(.still):not(.text):not(#orte button){background:#e8e6e0;color:#000;box-shadow:none}
 body.leise .himmel{filter:brightness(.45) saturate(.5)}body.leise #ankunft{background:#000}body.leise #kino .drueber{background:#000}
@@ -125,7 +127,7 @@ body.leise .himmel{filter:brightness(.45) saturate(.5)}body.leise #ankunft{backg
 
 <section id="zu" class="an"><p class="caps">FREI 27</p><p id="zutext" class="leise">…</p><p></p></section>
 
-<section id="start"><div><p class="caps">FREI 27</p><h1>Robert Walser App</h1></div>
+<section id="start"><div><p class="sturm" role="alert" hidden></p><p class="caps">FREI 27</p><h1>Robert Walser App</h1></div>
   <div class="unten"><p id="start1"></p><p id="start2" class="leise"></p>
   <button id="los" class="puls">Start walking</button>
   <p class="leise">Sound on. Please allow location and compass. Your position stays on this phone.</p></div></section>
@@ -136,7 +138,7 @@ body.leise .himmel{filter:brightness(.45) saturate(.5)}body.leise #ankunft{backg
 <section id="wahl"><div><p class="caps">Robert Walser App</p><h1 style="font-size:clamp(26px,7.4vw,40px)" id="wahltitel">Which place would you like to visit?</h1></div>
   <div class="unten"><div id="orte"></div><p id="wahlhinweis" class="leise">Looking for you …</p><button id="anderestadt" class="text" hidden>Another city</button></div></section>
 
-<section id="warnung"><p class="caps" id="warnkopf"></p><p id="warnort"></p><p id="warntext"></p>
+<section id="warnung"><p class="sturm" role="alert" hidden></p><p class="caps" id="warnkopf"></p><p id="warnort"></p><p id="warntext"></p>
   <div class="unten"><button id="bereit">I am ready</button><button id="nichtbereit" class="still">Choose another place</button></div></section>
 
 <section id="weg"><p id="satz">Go there.</p>
@@ -150,7 +152,7 @@ body.leise .himmel{filter:brightness(.45) saturate(.5)}body.leise #ankunft{backg
   <div class="unten"><p id="untertitel"></p><button id="oeffnen">Open the Supercut</button><button id="ankunftweg" class="still andererort" hidden>Choose another place</button></div></section>
 
 <section id="kino"><video id="film" playsinline controls preload="none" controlslist="nodownload" aria-label="Supercut of Robert Walser's The Walk"></video>
-  <div class="drueber" id="weiter"><p class="caps" id="weitertext">The Supercut</p><button id="spielen">Play</button><button id="vonvorn" class="still" hidden>From the beginning</button><button class="text andererort">Another place</button></div></section>
+  <div class="drueber" id="weiter"><p class="sturm" role="alert" hidden></p><p class="caps" id="weitertext">The Supercut</p><button id="spielen">Play</button><button id="vonvorn" class="still" hidden>From the beginning</button><button class="text andererort">Another place</button></div></section>
 
 <div id="schwarz" role="button" aria-label="Black mode is on. Press and hold for two seconds to wake the screen."><p id="schwarztext">Black mode is on. The app keeps running.<br>Press and hold for two seconds to wake it.</p></div>
 
@@ -203,6 +205,7 @@ async function beginne(){
   for(const n of Object.keys(C.ton))if(!eigen.includes(n))blobs[n]=hole(n,"audio/mpeg");
   const buendel=hole("s").then(JSON.parse);
   for(const n of Object.keys(C.satz))blobs[n]=buendel.then(b=>URL.createObjectURL(new Blob([Uint8Array.from(atob(b[n]),c=>c.charCodeAt(0))],{type:"audio/mpeg"})));
+  sturm();setInterval(sturm,30000);
   const l=lager.ort;if(C.orte[l]&&lager.orte[l]&&lager.orte[l].frei&&!C.orte[l].still){waehleOrt(l);kinoBereit()}else zeige("start");
 }
 
@@ -275,6 +278,8 @@ function orteListe(){
   for(const x of l)kiste.querySelector(`[data-ort="${x.id}"] b`).textContent=x.d===null||x.o.tief?"":weite(x.d); // beim tieferen Ort erst nach dem Antippen
   if(wo)$("wahlhinweis").textContent="The distance is measured in a straight line.";
 }
+// Wetterhinweis, verschwindet zur Zeit C.sturm.bis
+function sturm(){const an=C.sturm&&Date.now()<C.sturm.bis;for(const e of document.querySelectorAll(".sturm")){e.hidden=!an;if(an&&!e.textContent)e.textContent=C.sturm.text}}
 let warnUhr=0; // Distanz und Beginn, solange er bevorsteht
 function warnOrt(id){const o=C.orte[id];$("warnort").textContent=[o.werk,wo?weite(abstand(...wo,...o.ziel))+" from here.":"",Date.now()<(o.ab||0)?o.beginn:""].filter(Boolean).join("\n")}
 function warne(id){const o=C.orte[id];$("warnkopf").textContent=o.name;$("warntext").textContent=o.warnung;warnOrt(id);clearInterval(warnUhr);warnUhr=setInterval(()=>phase==="warnung"?warnOrt(id):clearInterval(warnUhr),1000);zeige("warnung");wachhalten();
