@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#000000">
+<title>Sacred Rooms</title>
+<meta name="apple-mobile-web-app-title" content="Sacred Rooms">
+<style>
+@font-face{font-family:"Oswald";src:url("../oswald.ttf") format("truetype");font-weight:200 700}
+@font-face{font-family:"Playfair";src:url("../playfair.ttf") format("truetype");font-weight:400 900}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overscroll-behavior:none}
+body{background:#000;color:#eceaf0;font-family:"Playfair",Georgia,serif;-webkit-user-select:none;user-select:none}
+section{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:space-between;gap:16px;text-align:center;overflow-y:auto;
+ padding:calc(env(safe-area-inset-top) + 22px) 24px calc(env(safe-area-inset-bottom) + 24px)}
+section.an{display:flex}
+.caps{font-family:"Oswald",sans-serif;font-weight:300;letter-spacing:.3em;text-transform:uppercase;font-size:13px;color:#aab4d8}
+h1{font-weight:500;font-size:clamp(30px,8.5vw,46px);line-height:1.12;margin:2px 0 8px}
+p{font-size:18px;line-height:1.4;margin:0 auto;max-width:34ch}
+.leise{color:#aab4d8;font-size:15px}
+button{font:400 17px "Oswald",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#000;background:#e8e6e0;border:0;border-radius:99px;padding:16px 30px;min-height:58px;width:min(100%,320px);cursor:pointer}
+button.still{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.35)}
+button small{display:block;font:400 14px "Playfair",serif;letter-spacing:0;text-transform:none;margin-top:3px}
+button:disabled{opacity:.5}
+button:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.text{background:none;color:#cdd5f0;font:400 15px "Playfair",serif;letter-spacing:0;text-transform:none;text-decoration:underline;min-height:40px;padding:4px 12px}
+#wort{white-space:pre-line;font-size:17px;margin-top:8px}#liste{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
+[hidden]{display:none!important}
+.unten{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%}
+#fremd{background:#e8e6e0;color:#000;border-radius:14px;padding:10px 16px;font-size:16px;margin-bottom:14px}
+#kreis{position:relative;width:min(64vw,38vh,300px);aspect-ratio:1;display:flex;align-items:center;justify-content:center;flex:none}
+#ring{position:absolute;inset:0}#ring svg{width:100%;height:100%;overflow:visible}
+#meter{font-family:"Oswald",sans-serif;font-weight:300;font-size:clamp(48px,15vw,76px);line-height:1;font-variant-numeric:tabular-nums}
+#meter small{font-size:.36em;letter-spacing:.1em;color:#aab4d8;margin-left:.2em}
+#kino{padding:0;justify-content:center}
+#kino video{width:100%;height:100%;object-fit:contain;background:#000}
+#weiter{position:absolute;inset:0;display:none;flex-direction:column;gap:18px;align-items:center;justify-content:center;background:#000;padding:24px}
+#weiter.an{display:flex}
+#schwarz{position:fixed;inset:0;background:#000;display:none;z-index:9;align-items:center;justify-content:center;text-align:center;touch-action:none;cursor:none}
+#schwarz.an{display:flex}
+#schwarz p{transition:opacity 1.5s;color:#8a94b5}#schwarz.leer p{opacity:0}
+#schwarz.halten p,#schwarz.ruf p{opacity:1;transition-duration:.2s}#schwarz.ruf p{color:#fff}
+.nurton{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (max-height:620px){p{font-size:16px;line-height:1.35}.leise{font-size:13px}button{min-height:50px;padding:9px 24px}section{gap:10px}.unten{gap:9px}h1{font-size:28px}}
+</style>
+</head>
+<body>
+<section id="start" class="an"><div><p id="fremd" hidden></p><p class="caps">FREI 27</p><h1>Sacred Rooms</h1><p>The magical app for magical places</p></div>
+  <div class="unten"><button id="beginn">Start</button>
+  <p class="leise">Open this page in Safari or Chrome. Sound on. Please allow location and compass. Your position stays on this phone.</p></div></section>
+
+<section id="wahl"><div><p class="caps">Sacred Rooms</p><h1 id="frage"></h1></div>
+  <div class="unten"><div id="liste"></div><button id="zurueck" class="text" hidden>Another city</button></div></section>
+
+<section id="warnung"><div><p class="caps" id="wname"></p><p id="wort"></p></div><p id="wwarn"></p>
+  <div class="unten"><button id="bereit">I am ready</button><button id="nein" class="still">Not now</button></div></section>
+
+<section id="weg"><p id="satz">Go there quietly.</p>
+  <div id="kreis" aria-hidden="true"><div id="ring"><svg viewBox="-100 -100 200 200"><circle r="92" fill="none" stroke="#9fb4ff" stroke-opacity=".3" stroke-width=".8" stroke-dasharray=".8 4.8"/><path d="M-50 -77A92 92 0 0 1 50 -77" fill="none" stroke="#e8e6e0" stroke-width="1.8"/><path d="M0 -112L12 -84L0 -90L-12 -84Z" fill="#e8e6e0"/></svg></div><div id="meter">…</div></div>
+  <div class="unten"><p id="hinweis" class="leise">Looking for you …</p>
+  <p class="leise">Do not go into lock mode, because that disconnects you from me. Just go into black mode here.</p>
+  <button id="dunkel">Black mode<small>The page keeps running. You can put your phone in your pocket.</small></button></div></section>
+
+<section id="ankunft"><p class="caps" id="aname"></p>
+  <div class="unten"><p id="text">Please sit down and put on your headphones.</p><button id="los">I am ready</button></div></section>
+
+<section id="kino"><video id="film" playsinline controls preload="none" controlslist="nodownload"></video>
+  <div id="weiter"><p class="caps" id="wtext"></p><button id="spielen">Play</button></div></section>
+
+<div id="schwarz" role="button" aria-label="Black mode is on. Press and hold for two seconds to wake the screen."><p id="swtext"></p></div>
+<div id="ansage" class="nurton" role="status" aria-live="polite"></div>
+<audio id="ton" preload="auto"></audio>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id),BASIS=25;
+/* Orte: ein weiterer Ort ist ein weiterer Eintrag. datei = verschlüsselter Clip, warnung = Seite vor dem Losgehen (kann fehlen) */
+const ORTE=[{stadt:"Zurich",titel:"A deeper experience",unter:"Only at the Sihlfeld crematorium",name:"Sihlfeld crematorium",werk:"«Der Theaterbrand» by Robert Walser",clip:"Der Theaterbrand",datei:"1.bin",
+  ziel:[47.376167,8.504478],radius:25,nah:"Look for the bench in the forecourt, next to the water basin.",
+  warnung:"This place remembers the victims of the fire in Crans-Montana. The text you will hear is about a fire, about people who die, and about missing fire safety regulations. You can have this experience only here, and only if you have decided to. Please choose this track only if you are ready for it."}];
+let O=ORTE[0];
+const SAETZE={a1:"You are this many meters away from the place. Go there quietly.",r:"More on the right.",l:"More on the left.",g:"Straight ahead.",u:"Turn around.",t500:"Five hundred meters.",t100:"One hundred meters."};
+let phase="start",watch=null,wo=null,dist=null,genau=99,peilung=0,kompass=null,kurs=null,spur=null,treffer=0,pfeil=0,test=false;
+function zeige(id){phase=id;for(const s of document.querySelectorAll("section"))s.classList.toggle("an",s.id===id);wachhalten()}
+
+/* Browser in Instagram, Facebook usw.: Ortung unsicher */
+if(/Instagram|FBAN|FBAV|FB_IAB|Threads|TikTok|musical_ly|Snapchat|LinkedInApp/i.test(navigator.userAgent)){$("fremd").hidden=false;$("fremd").textContent="Please open this page in Safari or Chrome: tap the menu (•••) at the top right, then «Open in browser». Otherwise the way may not work."}
+
+/* Dateien */
+const key=crypto.subtle.importKey("raw",Uint8Array.from(atob("Pl0aTKyk+rzku7XuUAwGucwJrnMep0DzWqZxRECwT2g="),c=>c.charCodeAt(0)),"AES-GCM",false,["decrypt"]);
+async function hole(n){const r=await fetch(n);if(!r.ok)throw new Error(r.status);const b=new Uint8Array(await r.arrayBuffer());return crypto.subtle.decrypt({name:"AES-GCM",iv:b.slice(0,12)},await key,b.slice(12))}
+let toene=null;const clips={},urls={};
+const ladeToene=()=>toene||(toene=hole("2.bin").then(b=>JSON.parse(new TextDecoder().decode(b))).then(o=>{for(const n in o)o[n]=URL.createObjectURL(new Blob([Uint8Array.from(atob(o[n]),c=>c.charCodeAt(0))],{type:"audio/mpeg"}));return o}).catch(()=>{toene=null;return{}}));
+const ladeClip=()=>{const n=O.datei;return clips[n]||(clips[n]=hole(n).then(b=>urls[n]=URL.createObjectURL(new Blob([b],{type:"video/mp4"}))).catch(e=>{delete clips[n];throw e}))};
+ladeToene();
+
+/* Stimme: ein einziges Element, damit iOS es nach dem ersten Tippen freigibt */
+const ton=$("ton");let jetztTon=null,tonEnde=0;
+async function sprich(n,danach){jetztTon=n;const u=(await ladeToene())[n];if(jetztTon!==n)return;if(SAETZE[n])$("satz").textContent=SAETZE[n];
+  let f=false;const ende=()=>{if(f||jetztTon!==n)return;f=true;jetztTon=null;tonEnde=Date.now();danach&&danach()};
+  ton.onended=ende;ton.onerror=ende;if(!u)return ende();ton.src=u;try{await ton.play()}catch(e){if(e.name!=="AbortError")ende()}}
+let wach=null;
+async function wachhalten(){try{if("wakeLock"in navigator&&!document.hidden&&phase!=="start"&&(!wach||wach.released))wach=await navigator.wakeLock.request("screen")}catch(e){}}
+setInterval(wachhalten,15000);
+
+$("beginn").onclick=async()=>{
+  ton.src="data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQgAAAAAAAAAAAAAAA==";ton.play().catch(()=>{});
+  const D=window.DeviceOrientationEvent,komp=()=>{addEventListener("deviceorientationabsolute",dreh);addEventListener("deviceorientation",dreh)};
+  if(D&&D.requestPermission)D.requestPermission().then(r=>{if(r==="granted")komp()}).catch(()=>{});else komp();
+  staedte();
+  const w=new URLSearchParams(location.hash.slice(1)).get("t");
+  if(w){const h=new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(w)));test=[...h].map(x=>x.toString(16).padStart(2,"0")).join("")==="3f2b6c0fbdc72434df916547a0dbb209ab36e0c8a7794baeb5c79923844fdfb8"}
+  if(!test)orten();
+};
+function knoepfe(l){$("liste").replaceChildren(...l.map(([t,u,f])=>{const k=document.createElement("button"),m=document.createElement("small");k.textContent=t;m.textContent=u;k.append(m);k.onclick=f;return k}))}
+function staedte(){zeige("wahl");$("frage").textContent="Where are you?";$("zurueck").hidden=true;
+  knoepfe([...new Set(ORTE.map(o=>o.stadt))].map(s=>{const n=ORTE.filter(o=>o.stadt===s).length;return[s,n+(n>1?" places":" place"),()=>orte(s)]}))}
+function orte(s){zeige("wahl");$("frage").textContent=s;$("zurueck").hidden=false;knoepfe(ORTE.filter(o=>o.stadt===s).map(o=>[o.titel,o.unter,()=>{O=o;if(o.warnung)warne();else los()}]))}
+$("zurueck").onclick=staedte;$("nein").onclick=()=>orte(O.stadt);$("bereit").onclick=()=>los();
+const weite=d=>d>=1000?(d/1000).toFixed(1)+" km":Math.round(d/10)*10+" m";
+function warnOrt(){$("wort").textContent=O.werk+(wo?"\n"+weite(abstand(...wo,...O.ziel))+" from here.":"")}
+function warne(){zeige("warnung");$("wname").textContent=O.name;$("wwarn").textContent=O.warnung;warnOrt()}
+function los(){$("aname").textContent=O.name;film.setAttribute("aria-label",O.clip);treffer=0;dist=null;gesagt={};proben=[];zeige("weg");
+  if(test)probe();else if(keinOrt)kein();else if(letzte)position(...letzte);
+  sprich("a1",()=>setTimeout(()=>{if(phase==="weg"&&!jetztTon&&!sw.classList.contains("an"))sprich("sperre")},7000))}
+let letzte=null,keinOrt=false;
+function orten(){if(!navigator.geolocation)return kein();keinOrt=false;if(watch!==null)navigator.geolocation.clearWatch(watch);
+  watch=navigator.geolocation.watchPosition(p=>position(p.coords.latitude,p.coords.longitude,p.coords.accuracy,p.coords.heading,p.coords.speed),e=>{if(e.code===1)kein();else if(dist===null)$("hinweis").textContent="Looking for you … step into the open."},{enableHighAccuracy:true,maximumAge:1000,timeout:20000})}
+function kein(){keinOrt=true;$("meter").textContent="?";$("hinweis").textContent="No location. Open this page in Safari or Chrome, allow location in your phone's settings, then reload. This place opens only when you are there."}
+const rad=Math.PI/180;
+const abstand=(a,b,c,d)=>Math.hypot((d-b)*rad*Math.cos((a+c)/2*rad),(c-a)*rad)*6371000;
+function richtung(a,b,c,d){const y=Math.sin((d-b)*rad)*Math.cos(c*rad),x=Math.cos(a*rad)*Math.sin(c*rad)-Math.sin(a*rad)*Math.cos(c*rad)*Math.cos((d-b)*rad);return(Math.atan2(y,x)/rad+360)%360}
+let proben=[],gesagt={},ansageZeit=0;
+function position(la,lo,acc,head,speed){
+  wo=[la,lo];letzte=[la,lo,acc,head,speed];if(phase==="warnung")warnOrt();if(phase!=="weg")return;genau=acc;dist=abstand(la,lo,...O.ziel);peilung=richtung(la,lo,...O.ziel);
+  if(!spur)spur=wo;else if(abstand(...spur,la,lo)>Math.max(8,Math.min(acc,20))){kurs=richtung(...spur,la,lo);spur=wo}
+  if(head!=null&&!isNaN(head)&&speed>.6)kurs=head;
+  const km=dist>=1000,d=km?(dist/1000).toFixed(1):Math.round(dist);$("meter").innerHTML=d+"<small>"+(km?"km":"m")+"</small>";
+  $("hinweis").textContent=kompass===null&&kurs===null?"Hold your phone upright and walk a few steps, then the arrow finds its way.":acc>30?`Position accurate to about ${Math.round(acc)} m`:dist<60?O.nah:"";
+  if(Date.now()-ansageZeit>20000){ansageZeit=Date.now();$("ansage").textContent=d+(km?" kilometers":" meters")+" to go"}
+  if(dist<1500)ladeClip().catch(()=>{}); // Clip erst in der Nähe laden
+  treffer=dist<=(O.radius||BASIS)&&acc<=50?treffer+1:0;if(treffer>=2)return ankommen(); // zweimal, damit ein GPS-Sprung nicht genügt
+  fuehre();
+}
+/* Führung: nur aus der Laufbewegung, nur wenn die Richtung klar und einige Sekunden gleich ist */
+let riKand="",riSeit=0,riLetzte="",riZeit=0;
+function fuehre(){
+  const t=Date.now();proben.push({t,w:wo});proben=proben.filter(p=>t-p.t<50000);
+  if(jetztTon||t-tonEnde<12000||dist>25000)return;
+  for(const[m,n,f]of[[500,"t500",30],[100,"t100",15]])if(!gesagt[n]&&dist<=m&&dist>m-f){gesagt[n]=1;return sprich(n)}
+  if(dist<40||genau>35){riKand="";return}
+  const alt=proben.filter(p=>abstand(...p.w,...wo)>=Math.max(12,genau)).pop();if(!alt||t-alt.t>25000){riKand="";return}
+  const ab=(peilung-richtung(...alt.w,...wo)+540)%360-180,a=Math.abs(ab),k=a>135?"u":a>40?(ab>0?"r":"l"):a<22?"g":"";
+  if(k!==riKand){riKand=k;riSeit=t;return}
+  if(!k||t-riSeit<6000)return;
+  if(k==="g"){if(!riLetzte||riLetzte==="g"||t-riZeit>90000){riLetzte="g";return}}else if(t-riZeit<(k===riLetzte?60000:25000))return;
+  riLetzte=k;riZeit=t;sprich(k)}
+function dreh(e){let h=null;
+  if(typeof e.webkitCompassHeading==="number"&&e.webkitCompassHeading>=0)h=e.webkitCompassHeading;
+  else if((e.type==="deviceorientationabsolute"||e.absolute)&&e.alpha!=null)h=360-e.alpha;
+  if(h!==null)kompass=(h+((screen.orientation&&screen.orientation.angle)||0)+360)%360}
+(function bild(){requestAnimationFrame(bild);if(phase!=="weg"||document.hidden)return;const b=kompass!==null?kompass:kurs;
+  if(dist!==null&&b!==null)pfeil+=(((peilung-b-pfeil)%360+540)%360-180)*.12;
+  $("ring").style.opacity=dist!==null&&b!==null?1:.25;$("ring").style.transform=`rotate(${pfeil}deg)`})();
+
+function ankommen(){if(watch!==null){navigator.geolocation.clearWatch(watch);watch=null}
+  navigator.vibrate&&navigator.vibrate(200);zeige("ankunft");$("ansage").textContent="You have arrived.";
+  if(sw.classList.contains("an")){clearTimeout(swL);$("swtext").innerHTML="You have arrived.<br>Press and hold for two seconds.";sw.classList.remove("leer");sw.classList.add("ruf")}
+  ladeClip().catch(()=>{});sprich("a2")}
+
+/* Schwarzmodus */
+const sw=$("schwarz");let swT,swL;
+$("dunkel").onclick=()=>{sw.className="an";$("swtext").innerHTML="Black mode is on. The page keeps running.<br>Press and hold for two seconds to wake it.";wachhalten();clearTimeout(swL);swL=setTimeout(()=>sw.classList.add("leer"),5000);
+  const d=document.documentElement;if(d.requestFullscreen)d.requestFullscreen({navigationUI:"hide"}).catch(()=>{})};
+sw.addEventListener("pointerdown",e=>{e.preventDefault();sw.classList.add("halten");swT=setTimeout(()=>{sw.className="";if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})},2000)});
+for(const x of["pointerup","pointercancel","pointerleave"])sw.addEventListener(x,()=>{clearTimeout(swT);sw.classList.remove("halten")});
+sw.addEventListener("contextmenu",e=>e.preventDefault());
+
+/* Clip */
+const film=$("film");let offen=false;
+$("los").onclick=async()=>{ton.pause();jetztTon=null;const k=$("los");
+  if(!urls[O.datei]){k.disabled=true;k.textContent="Loading …";try{await ladeClip()}catch(e){$("text").textContent="No connection. Please try again.";k.textContent="Try again";k.disabled=false;return}}
+  film.src=urls[O.datei];zeige("kino");spiele()};
+function decke(t,k){$("wtext").textContent=t;$("spielen").textContent=k;$("weiter").classList.add("an")}
+function spiele(){const p=film.play();if(p)p.catch(()=>{if(film.paused)decke(O.clip,"Play")})}
+film.addEventListener("playing",()=>$("weiter").classList.remove("an"));
+film.addEventListener("ended",()=>decke(O.clip,"Play again"));
+film.addEventListener("error",()=>{if(film.getAttribute("src"))decke("The clip does not load. Please reload the page.","Try again")});
+$("spielen").onclick=()=>{if(film.error)film.load();$("weiter").classList.remove("an");spiele()};
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){offen=phase==="kino"&&!film.paused&&!film.ended;if(offen)film.pause();return}
+  wachhalten();if((phase==="weg"||phase==="warnung")&&!test&&watch!==null)orten();
+  if(jetztTon&&ton.paused)ton.play().catch(()=>{const f=ton.onended;f&&f()});
+  if(offen){offen=false;spiele()}});
+
+/* Probe ohne Ortsbesuch, nur mit dem Testwort */
+function probe(){let m=160;const s=()=>{if(phase!=="weg")return;position(O.ziel[0]+m*.8/111200,O.ziel[1]+m*.6/75400,8,null,0);m=Math.max(4,m-2.5);setTimeout(s,500)};s()}
+</script>
+</body>
+</html>
